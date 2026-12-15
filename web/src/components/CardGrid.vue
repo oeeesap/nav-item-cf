@@ -32,7 +32,12 @@ const props = defineProps({
   // 后台可调卡片间距（px 8-40，默认 22，比原来 10/14 更疏朗）
   cardGap: { type: Number, default: 22 },
   // 后台可调横向卡片细宽/高度（px 36-80，默认 52 与原来一致）
-  cardHeight: { type: Number, default: 52 }
+  cardHeight: { type: Number, default: 52 },
+  // 后台可调图标颜色：色相(-180~180) / 饱和(0~200%) / 光亮(50~150%) / 对比(50~150%)
+  iconHue: { type: Number, default: 0 },
+  iconSaturate: { type: Number, default: 100 },
+  iconBrightness: { type: Number, default: 100 },
+  iconContrast: { type: Number, default: 100 }
 });
 
 const normalizedColumns = computed(() => Math.min(8, Math.max(3, parseInt(props.columns, 10) || 5)));
@@ -42,7 +47,8 @@ const sizeStyle = computed(() => ({
   '--card-icon-size': `${Math.min(72, Math.max(20, props.iconSize || 32))}px`,
   '--card-width': Math.min(115, Math.max(70, parseInt(props.cardWidth, 10) || 100)),
   '--card-gap': `${Math.min(40, Math.max(8, parseInt(props.cardGap, 10) || 22))}px`,
-  '--card-height': `${Math.min(80, Math.max(36, parseInt(props.cardHeight, 10) || 52))}px`
+  '--card-height': `${Math.min(80, Math.max(36, parseInt(props.cardHeight, 10) || 52))}px`,
+  '--icon-filter': `hue-rotate(${Math.min(180, Math.max(-180, parseInt(props.iconHue, 10) || 0))}deg) saturate(${Math.min(200, Math.max(0, isNaN(parseInt(props.iconSaturate, 10)) ? 100 : parseInt(props.iconSaturate, 10)))}%) brightness(${Math.min(150, Math.max(50, parseInt(props.iconBrightness, 10) || 100))}%) contrast(${Math.min(150, Math.max(50, parseInt(props.iconContrast, 10) || 100))}%) drop-shadow(0 5px 8px rgba(2, 20, 55, .42))`
 }));
 
 // 动画状态
@@ -659,6 +665,8 @@ function truncate(str) {
   filter: none;
 }
 .icon-style-transparent .link-item:hover .icon-base { transform: translateY(-2px) scale(1.05); }
+/* 图标自定义颜色（后台色相/饱和/光亮/对比滑杆，覆盖各风格自带 filter） */
+.card-grid .link-icon { filter: var(--icon-filter); }
 @media (max-width: 640px) {
   .layout-wide.icon-style-transparent .icon-base {
     width: calc(var(--card-icon-size, 32px) * .82);

@@ -99,6 +99,16 @@
               {{ st.label }}
             </button>
           </div>
+          <label class="tm-label" style="margin-top:16px;">图标颜色（色相）：{{ form.icon_hue }}°</label>
+          <input type="range" min="-180" max="180" step="1" v-model.number="form.icon_hue" class="tm-range" />
+          <label class="tm-label" style="margin-top:16px;">图标饱和度：{{ form.icon_saturate }}%</label>
+          <input type="range" min="0" max="200" step="1" v-model.number="form.icon_saturate" class="tm-range" />
+          <label class="tm-label" style="margin-top:16px;">图标光亮（亮度）：{{ form.icon_brightness }}%</label>
+          <input type="range" min="50" max="150" step="1" v-model.number="form.icon_brightness" class="tm-range" />
+          <label class="tm-label" style="margin-top:16px;">图标对比度：{{ form.icon_contrast }}%</label>
+          <input type="range" min="50" max="150" step="1" v-model.number="form.icon_contrast" class="tm-range" />
+          <p class="tm-hint">自定义图标颜色：色相转颜色、饱和调鲜艳/灰白、光亮调明暗、对比调深浅（默认 0°/100%/100%/100% 为原样）；下方预览实时变化，保存后主页生效。</p>
+          <button type="button" class="tm-restore-btn" @click="resetIconColor">恢复图标原色</button>
           <div class="tm-size-preview">
             <div :class="['tm-preview-card', { 'tm-preview-wide': form.card_layout === 'wide' }]"
               :style="form.card_layout === 'wide' ? { width: Math.round(260 * form.card_width / 100) + 'px', maxWidth: '100%', minHeight: form.card_height + 'px', boxSizing: 'border-box' } : {}">
@@ -108,7 +118,7 @@
                   : form.card_icon_style.startsWith('wide-')
                   ? { width: (form.card_icon_size + 38) + 'px', height: (form.card_icon_size + 12) + 'px' }
                   : { width: (form.card_icon_size + 18) + 'px', height: (form.card_icon_size + 18) + 'px' }">
-                <img src="/default-favicon.png" :style="{ width: form.card_icon_size + 'px', height: form.card_icon_size + 'px' }" alt="" />
+                <img src="/default-favicon.png" :style="{ width: form.card_icon_size + 'px', height: form.card_icon_size + 'px', filter: iconFilter }" alt="" />
               </span>
               <span :style="{ fontSize: form.card_font_size + 'px' }">示例站点</span>
             </div>
@@ -214,7 +224,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue';
+import { ref, onMounted, watch, computed } from 'vue';
 
 const emit = defineEmits(['theme-change']);
 
@@ -235,7 +245,11 @@ const form = ref({
   card_width: 100,
   card_gap: 22,
   card_height: 52,
-  site_theme: 'default'
+  site_theme: 'default',
+  icon_hue: 0,
+  icon_saturate: 100,
+  icon_brightness: 100,
+  icon_contrast: 100
 });
 
 const siteThemes = [
@@ -252,6 +266,15 @@ const siteThemes = [
 ];
 
 const cardColumnOptions = [3, 4, 5, 6, 7, 8];
+
+const iconFilter = computed(() =>
+  `hue-rotate(${form.value.icon_hue}deg) saturate(${form.value.icon_saturate}%) brightness(${form.value.icon_brightness}%) contrast(${form.value.icon_contrast}%)`);
+function resetIconColor() {
+  form.value.icon_hue = 0;
+  form.value.icon_saturate = 100;
+  form.value.icon_brightness = 100;
+  form.value.icon_contrast = 100;
+}
 
 const cardLayouts = [
   { value: 'wide', label: '横向长条' },
@@ -330,8 +353,8 @@ const loadSettings = async () => {
     if (data.code === 200 && data.data) {
       Object.keys(form.value).forEach(key => {
         if (data.data[key] !== undefined) {
-          form.value[key] = (key === 'card_font_size' || key === 'card_icon_size' || key === 'card_columns' || key === 'card_width' || key === 'card_gap' || key === 'card_height')
-            ? (parseInt(data.data[key], 10) || form.value[key])
+          form.value[key] = (key === 'card_font_size' || key === 'card_icon_size' || key === 'card_columns' || key === 'card_width' || key === 'card_gap' || key === 'card_height' || key === 'icon_hue' || key === 'icon_saturate' || key === 'icon_brightness' || key === 'icon_contrast')
+            ? (isNaN(parseInt(data.data[key], 10)) ? form.value[key] : parseInt(data.data[key], 10))
             : data.data[key];
         }
       });
@@ -339,6 +362,10 @@ const loadSettings = async () => {
       form.value.card_width = Math.min(115, Math.max(70, parseInt(form.value.card_width, 10) || 100));
       form.value.card_gap = Math.min(40, Math.max(8, parseInt(form.value.card_gap, 10) || 22));
       form.value.card_height = Math.min(80, Math.max(36, parseInt(form.value.card_height, 10) || 52));
+      form.value.icon_hue = Math.min(180, Math.max(-180, parseInt(form.value.icon_hue, 10) || 0));
+      form.value.icon_saturate = Math.min(200, Math.max(0, isNaN(parseInt(form.value.icon_saturate, 10)) ? 100 : parseInt(form.value.icon_saturate, 10)));
+      form.value.icon_brightness = Math.min(150, Math.max(50, parseInt(form.value.icon_brightness, 10) || 100));
+      form.value.icon_contrast = Math.min(150, Math.max(50, parseInt(form.value.icon_contrast, 10) || 100));
     }
   } catch (error) {
     console.error('Failed to load settings:', error);

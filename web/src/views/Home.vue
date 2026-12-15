@@ -52,7 +52,7 @@
       </a>
     </div>
     
-    <CardGrid :cards="filteredCards" :font-size="cardFontSize" :icon-size="cardIconSize" :icon-style="cardIconStyle" :layout="cardLayout" :columns="cardColumns" :card-width="cardWidth" :card-gap="cardGap" :card-height="cardHeight"/>
+    <CardGrid :cards="filteredCards" :font-size="cardFontSize" :icon-size="cardIconSize" :icon-style="cardIconStyle" :layout="cardLayout" :columns="cardColumns" :card-width="cardWidth" :card-gap="cardGap" :card-height="cardHeight" :icon-hue="iconHue" :icon-saturate="iconSaturate" :icon-brightness="iconBrightness" :icon-contrast="iconContrast"/>
     
     <footer class="footer">
       <div class="footer-content">
@@ -134,6 +134,10 @@ const cardWidth = ref(100);
 const cardGap = ref(22);
 const cardHeight = ref(52);
 const siteTheme = ref('default');
+const iconHue = ref(0);
+const iconSaturate = ref(100);
+const iconBrightness = ref(100);
+const iconContrast = ref(100);
 function applySizeSettings(s) {
   const f = parseInt(s?.card_font_size, 10);
   const i = parseInt(s?.card_icon_size, 10);
@@ -153,6 +157,14 @@ function applySizeSettings(s) {
   if (cg) cardGap.value = Math.min(40, Math.max(8, cg));
   const ch = parseInt(s?.card_height, 10);
   if (ch) cardHeight.value = Math.min(80, Math.max(36, ch));
+  const ih = parseInt(s?.icon_hue, 10);
+  if (!isNaN(ih)) iconHue.value = Math.min(180, Math.max(-180, ih));
+  const isat = parseInt(s?.icon_saturate, 10);
+  if (!isNaN(isat)) iconSaturate.value = Math.min(200, Math.max(0, isat));
+  const ib = parseInt(s?.icon_brightness, 10);
+  if (!isNaN(ib)) iconBrightness.value = Math.min(150, Math.max(50, ib));
+  const ic = parseInt(s?.icon_contrast, 10);
+  if (!isNaN(ic)) iconContrast.value = Math.min(150, Math.max(50, ic));
   if (['default', 'night', 'green', 'navy', 'ocean', 'sunset', 'forest', 'amber', 'crimson', 'graphite'].includes(s?.site_theme)) {
     siteTheme.value = s.site_theme;
   }

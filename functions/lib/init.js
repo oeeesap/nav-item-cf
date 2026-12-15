@@ -181,7 +181,11 @@ const SEED_SETTINGS = `INSERT INTO site_settings (key, value) VALUES
   ('card_columns', '5'),
   ('card_width', '100'),
   ('card_gap', '22'),
-  ('card_height', '52')`;
+  ('card_height', '52'),
+  ('icon_hue', '0'),
+  ('icon_saturate', '100'),
+  ('icon_brightness', '100'),
+  ('icon_contrast', '100')`;
 
 const SEED = [
   SEED_MENUS,
