@@ -82,6 +82,9 @@
           <label class="tm-label" style="margin-top:16px;">横向卡片长度：{{ form.card_width }}%</label>
           <input type="range" min="70" max="115" step="1" v-model.number="form.card_width" class="tm-range" />
           <p class="tm-hint">横向长条已压细高度；长度可拉长到 115% 或缩短到 70%（默认 100%），保存后主页生效，手机自动满宽。</p>
+          <label class="tm-label" style="margin-top:16px;">卡片间距：{{ form.card_gap }}px</label>
+          <input type="range" min="8" max="40" step="1" v-model.number="form.card_gap" class="tm-range" />
+          <p class="tm-hint">卡片之间横竖距离（默认 22px，比原来更疏朗）；调大更透气，调小更密集，保存后主页生效，手机自动收窄。</p>
           <label class="tm-label" style="margin-top:16px;">图标风格</label>
           <div class="tm-icon-styles">
             <button v-for="st in iconStyles" :key="st.value" type="button"
@@ -211,6 +214,7 @@ const form = ref({
   card_layout: 'wide',
   card_columns: 5,
   card_width: 100,
+  card_gap: 22,
   site_theme: 'default'
 });
 
@@ -270,13 +274,14 @@ const loadSettings = async () => {
     if (data.code === 200 && data.data) {
       Object.keys(form.value).forEach(key => {
         if (data.data[key] !== undefined) {
-          form.value[key] = (key === 'card_font_size' || key === 'card_icon_size' || key === 'card_columns' || key === 'card_width')
+          form.value[key] = (key === 'card_font_size' || key === 'card_icon_size' || key === 'card_columns' || key === 'card_width' || key === 'card_gap')
             ? (parseInt(data.data[key], 10) || form.value[key])
             : data.data[key];
         }
       });
       form.value.card_columns = Math.min(8, Math.max(3, parseInt(form.value.card_columns, 10) || 5));
       form.value.card_width = Math.min(115, Math.max(70, parseInt(form.value.card_width, 10) || 100));
+      form.value.card_gap = Math.min(40, Math.max(8, parseInt(form.value.card_gap, 10) || 22));
     }
   } catch (error) {
     console.error('Failed to load settings:', error);

@@ -28,7 +28,9 @@ const props = defineProps({
   // 后台可选桌面列数（3-8，默认 5）；平板/手机自动减少
   columns: { type: Number, default: 5 },
   // 后台可调横向卡片长度（整体宽度百分比 70-115，默认 100）；高度已压细
-  cardWidth: { type: Number, default: 100 }
+  cardWidth: { type: Number, default: 100 },
+  // 后台可调卡片间距（px 8-40，默认 22，比原来 10/14 更疏朗）
+  cardGap: { type: Number, default: 22 }
 });
 
 const normalizedColumns = computed(() => Math.min(8, Math.max(3, parseInt(props.columns, 10) || 5)));
@@ -36,7 +38,8 @@ const normalizedColumns = computed(() => Math.min(8, Math.max(3, parseInt(props.
 const sizeStyle = computed(() => ({
   '--card-font-size': `${Math.min(24, Math.max(12, props.fontSize || 16))}px`,
   '--card-icon-size': `${Math.min(72, Math.max(24, props.iconSize || 40))}px`,
-  '--card-width': Math.min(115, Math.max(70, parseInt(props.cardWidth, 10) || 100))
+  '--card-width': Math.min(115, Math.max(70, parseInt(props.cardWidth, 10) || 100)),
+  '--card-gap': `${Math.min(40, Math.max(8, parseInt(props.cardGap, 10) || 22))}px`
 }));
 
 // 动画状态
@@ -236,7 +239,7 @@ function truncate(str) {
   width: 100%;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 15px;
+  gap: var(--card-gap, 22px);
   opacity: 1;
   transition: opacity 0.2s ease;
 }
@@ -498,7 +501,7 @@ function truncate(str) {
 .container.layout-wide {
   /* 细长：整体长度后台可调（70%-115%），默认 74rem 可再拉长 */
   max-width: calc(74rem * var(--card-width, 100) / 100);
-  gap: 10px 14px;
+  gap: var(--card-gap, 22px);
 }
 @media (max-width: 800px) {
   .container.layout-wide { max-width: 100%; }
@@ -506,7 +509,7 @@ function truncate(str) {
 @media (max-width: 640px) {
   .container.layout-wide.cols-3, .container.layout-wide.cols-4, .container.layout-wide.cols-5,
   .container.layout-wide.cols-6, .container.layout-wide.cols-7, .container.layout-wide.cols-8 {
-    grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); gap: min(var(--card-gap, 22px), 16px);
   }
 }
 .layout-wide .link-item {

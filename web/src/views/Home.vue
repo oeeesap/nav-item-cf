@@ -52,7 +52,7 @@
       </a>
     </div>
     
-    <CardGrid :cards="filteredCards" :font-size="cardFontSize" :icon-size="cardIconSize" :icon-style="cardIconStyle" :layout="cardLayout" :columns="cardColumns" :card-width="cardWidth"/>
+    <CardGrid :cards="filteredCards" :font-size="cardFontSize" :icon-size="cardIconSize" :icon-style="cardIconStyle" :layout="cardLayout" :columns="cardColumns" :card-width="cardWidth" :card-gap="cardGap"/>
     
     <footer class="footer">
       <div class="footer-content">
@@ -131,6 +131,7 @@ const cardIconStyle = ref('tech');
 const cardLayout = ref('wide');
 const cardColumns = ref(5);
 const cardWidth = ref(100);
+const cardGap = ref(22);
 const siteTheme = ref('default');
 function applySizeSettings(s) {
   const f = parseInt(s?.card_font_size, 10);
@@ -147,6 +148,8 @@ function applySizeSettings(s) {
   if (cols) cardColumns.value = Math.min(8, Math.max(3, cols));
   const cw = parseInt(s?.card_width, 10);
   if (cw) cardWidth.value = Math.min(115, Math.max(70, cw));
+  const cg = parseInt(s?.card_gap, 10);
+  if (cg) cardGap.value = Math.min(40, Math.max(8, cg));
   if (['default', 'night', 'green', 'navy'].includes(s?.site_theme)) {
     siteTheme.value = s.site_theme;
   }

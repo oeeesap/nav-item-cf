@@ -534,7 +534,7 @@ app.put('/settings', auth, async (c) => {
     'bg_desktop_type', 'bg_desktop_value',
     'bg_mobile_type', 'bg_mobile_value',
     'favicon_type', 'favicon_url',
-    'card_font_size', 'card_icon_size', 'card_icon_style', 'site_theme', 'card_layout', 'card_columns', 'card_width'
+    'card_font_size', 'card_icon_size', 'card_icon_style', 'site_theme', 'card_layout', 'card_columns', 'card_width', 'card_gap'
   ];
   let updatedCount = 0;
   const stmt = c.env.DB.prepare('INSERT OR REPLACE INTO site_settings (key, value) VALUES (?, ?)');
@@ -549,6 +549,7 @@ app.put('/settings', auth, async (c) => {
       if (key === 'card_layout') v = ['wide', 'grid'].includes(value) ? value : 'wide';
       if (key === 'card_columns') v = String(Math.min(8, Math.max(3, parseInt(value, 10) || 5)));
       if (key === 'card_width') v = String(Math.min(115, Math.max(70, parseInt(value, 10) || 100)));
+      if (key === 'card_gap') v = String(Math.min(40, Math.max(8, parseInt(value, 10) || 22)));
       batch.push(stmt.bind(key, v));
       updatedCount++;
     }

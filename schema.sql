@@ -198,4 +198,5 @@ INSERT INTO site_settings (key, value) VALUES
   ('site_theme', 'default'),
   ('card_layout', 'wide'),
   ('card_columns', '5'),
-  ('card_width', '100');
+  ('card_width', '100'),
+  ('card_gap', '22');
