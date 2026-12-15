@@ -176,7 +176,8 @@ const SEED_SETTINGS = `INSERT INTO site_settings (key, value) VALUES
   ('favicon_url', 'https://img.icons8.com/lollipop/100/navigation.png'),
   ('card_icon_style', 'tech'),
   ('site_theme', 'default'),
-  ('card_layout', 'wide')`;
+  ('card_layout', 'wide'),
+  ('card_columns', '5')`;
 
 const SEED = [
   SEED_MENUS,

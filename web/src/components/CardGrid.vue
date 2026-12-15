@@ -1,5 +1,5 @@
 <template>
-  <div class="container card-grid" :class="[animationClass, `icon-style-${iconStyle}`, `layout-${layout}`]" :style="sizeStyle">
+  <div class="container card-grid" :class="[animationClass, `icon-style-${iconStyle}`, `layout-${layout}`, `cols-${normalizedColumns}`]" :style="sizeStyle">
     <div v-for="(card, index) in cards" :key="card.id" 
          class="link-item" 
          :style="getCardStyle(index)">
@@ -24,8 +24,12 @@ const props = defineProps({
   // 后台可选图标风格：tech 科技 / glass 玻璃 / circle 圆形 / square 方形 / neon 霓虹 / plain 简洁
   iconStyle: { type: String, default: 'tech' },
   // 后台可选卡片布局：wide 横向长条（左图标右文字，默认）/ grid 方形网格
-  layout: { type: String, default: 'wide' }
+  layout: { type: String, default: 'wide' },
+  // 后台可选桌面列数（3-8，默认 5）；平板/手机自动减少
+  columns: { type: Number, default: 5 }
 });
+
+const normalizedColumns = computed(() => Math.min(8, Math.max(3, parseInt(props.columns, 10) || 5)));
 
 const sizeStyle = computed(() => ({
   '--card-font-size': `${Math.min(24, Math.max(12, props.fontSize || 16))}px`,
@@ -84,7 +88,7 @@ function getCardStyle(index) {
     };
   } else if (animationType.value === 'radial') {
     // 从中心扩散：根据距离中心的位置计算延迟
-    const cols = window.innerWidth <= 768 ? 3 : (window.innerWidth <= 1200 ? 4 : 6);
+    const cols = currentCols();
     const row = Math.floor(index / cols);
     const col = index % cols;
     const centerCol = Math.floor(cols / 2);
@@ -99,14 +103,14 @@ function getCardStyle(index) {
     };
   } else if (animationType.value === 'slideLeft') {
     // 从左往右：按行延迟
-    const cols = window.innerWidth <= 768 ? 3 : (window.innerWidth <= 1200 ? 4 : 6);
+    const cols = currentCols();
     const row = Math.floor(index / cols);
     return {
       animationDelay: `${row * 0.1}s`
     };
   } else if (animationType.value === 'slideRight') {
     // 从右往左：按行延迟（反向）
-    const cols = window.innerWidth <= 768 ? 3 : (window.innerWidth <= 1200 ? 4 : 6);
+    const cols = currentCols();
     const row = Math.floor(index / cols);
     const col = index % cols;
     return {
@@ -114,7 +118,7 @@ function getCardStyle(index) {
     };
   } else if (animationType.value === 'convergeIn') {
     // 从两边往中间靠拢：根据列的位置计算延迟
-    const cols = window.innerWidth <= 768 ? 3 : (window.innerWidth <= 1200 ? 4 : 6);
+    const cols = currentCols();
     const col = index % cols;
     const centerCol = Math.floor(cols / 2);
     const distanceFromCenter = Math.abs(col - centerCol);
@@ -124,7 +128,7 @@ function getCardStyle(index) {
     };
   } else if (animationType.value === 'flipIn') {
     // 翻转入场：按对角线延迟
-    const cols = window.innerWidth <= 768 ? 3 : (window.innerWidth <= 1200 ? 4 : 6);
+    const cols = currentCols();
     const row = Math.floor(index / cols);
     const col = index % cols;
     return {
@@ -133,6 +137,14 @@ function getCardStyle(index) {
   }
   
   return {};
+}
+
+function currentCols() {
+  const w = window.innerWidth;
+  if (w <= 640) return props.layout === 'wide' ? 2 : 3;
+  if (w <= 900) return Math.min(normalizedColumns.value, 3);
+  if (w <= 1200) return Math.min(normalizedColumns.value, 4);
+  return normalizedColumns.value;
 }
 
 // 高清图标：优先取大尺寸源，失败时按候选链逐级降级，最后用默认图
@@ -219,24 +231,33 @@ function truncate(str) {
   margin: 0 auto;
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 15px;
   opacity: 1;
   transition: opacity 0.2s ease;
 }
+/* 桌面列数（后台可选 3-8 列，默认 5 列） */
+.container.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.container.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.container.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.container.cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.container.cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.container.cols-8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 @media (max-width: 1200px) {
-  .container {
-    grid-template-columns: repeat(4, 1fr);
+  .container.cols-5, .container.cols-6, .container.cols-7, .container.cols-8 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-@media (max-width: 768px) {
-  .container {
-    grid-template-columns: repeat(3, 1fr);
+@media (max-width: 900px) {
+  .container.cols-4, .container.cols-5, .container.cols-6, .container.cols-7, .container.cols-8 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (max-width: 480px) {
-  .container {
-    grid-template-columns: repeat(3, 1fr);
+  .container:not(.layout-wide).cols-3, .container:not(.layout-wide).cols-4,
+  .container:not(.layout-wide).cols-5, .container:not(.layout-wide).cols-6,
+  .container:not(.layout-wide).cols-7, .container:not(.layout-wide).cols-8 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 .link-item {
@@ -458,12 +479,14 @@ function truncate(str) {
 /* 横向长条卡片（参考 Sun-Panel）：左图标右文字，玻璃感 */
 .container.layout-wide {
   max-width: 74rem;
-  grid-template-columns: repeat(6, 1fr);
   gap: 14px 16px;
 }
-@media (max-width: 1200px) { .container.layout-wide { grid-template-columns: repeat(4, 1fr); } }
-@media (max-width: 900px) { .container.layout-wide { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 640px) { .container.layout-wide { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+@media (max-width: 640px) {
+  .container.layout-wide.cols-3, .container.layout-wide.cols-4, .container.layout-wide.cols-5,
+  .container.layout-wide.cols-6, .container.layout-wide.cols-7, .container.layout-wide.cols-8 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+  }
+}
 .layout-wide .link-item {
   min-height: 0;
   text-align: left;

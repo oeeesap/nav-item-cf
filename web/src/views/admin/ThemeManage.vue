@@ -67,6 +67,18 @@
             </button>
           </div>
           <p class="tm-hint">横向长条：左图标右文字、玻璃感（默认）；方形网格：图标在上文字在下。</p>
+          <label class="tm-label" style="margin-top:16px;">桌面列数</label>
+          <div class="tm-icon-styles">
+            <button v-for="n in cardColumnOptions" :key="n" type="button"
+              :class="['tm-icon-style-btn', 'tm-columns-btn', { active: form.card_columns === n }]"
+              @click="form.card_columns = n">
+              <span class="tm-columns-demo" :style="{ gridTemplateColumns: `repeat(${n}, 1fr)` }">
+                <i v-for="i in n * 2" :key="i"></i>
+              </span>
+              {{ n }} 列
+            </button>
+          </div>
+          <p class="tm-hint">桌面端每排显示的卡片数（默认 5 列）；平板最多 4 列、手机自动减少。</p>
           <label class="tm-label" style="margin-top:16px;">图标风格</label>
           <div class="tm-icon-styles">
             <button v-for="st in iconStyles" :key="st.value" type="button"
@@ -193,6 +205,7 @@ const form = ref({
   card_icon_size: 40,
   card_icon_style: 'tech',
   card_layout: 'wide',
+  card_columns: 5,
   site_theme: 'default'
 });
 
@@ -202,6 +215,8 @@ const siteThemes = [
   { value: 'green', label: '绿色' },
   { value: 'navy', label: '军蓝' }
 ];
+
+const cardColumnOptions = [3, 4, 5, 6, 7, 8];
 
 const cardLayouts = [
   { value: 'wide', label: '横向长条' },
@@ -243,11 +258,12 @@ const loadSettings = async () => {
     if (data.code === 200 && data.data) {
       Object.keys(form.value).forEach(key => {
         if (data.data[key] !== undefined) {
-          form.value[key] = (key === 'card_font_size' || key === 'card_icon_size')
+          form.value[key] = (key === 'card_font_size' || key === 'card_icon_size' || key === 'card_columns')
             ? (parseInt(data.data[key], 10) || form.value[key])
             : data.data[key];
         }
       });
+      form.value.card_columns = Math.min(8, Math.max(3, parseInt(form.value.card_columns, 10) || 5));
     }
   } catch (error) {
     console.error('Failed to load settings:', error);
@@ -614,6 +630,17 @@ onMounted(loadSettings);
 .tm-icon-style-demo.demo-wide-crystal { background: linear-gradient(120deg, rgba(224,242,254,.85), rgba(186,230,253,.35)); }
 .tm-icon-style-demo.demo-wide-aurora { background: linear-gradient(115deg, rgba(52,211,153,.55), rgba(56,189,248,.5), rgba(167,139,250,.55)); }
 .tm-icon-style-demo.demo-wide-pill { border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.14)); }
+.tm-columns-btn { padding: 12px 12px 9px; }
+.tm-columns-demo {
+  display: grid; gap: 3px; width: 64px; padding: 7px; border-radius: 10px;
+  background: linear-gradient(120deg, rgba(255,255,255,.22), rgba(56,189,248,.16));
+  border: 1px solid rgba(186,230,253,.55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 8px 18px rgba(2,20,55,.32);
+}
+.tm-columns-demo i {
+  display: block; height: 9px; border-radius: 3px;
+  background: linear-gradient(120deg, rgba(255,255,255,.75), rgba(125,211,252,.65));
+}
 </style>
 
 <style scoped>
