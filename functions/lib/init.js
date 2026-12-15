@@ -170,7 +170,7 @@ const SEED_SETTINGS = `INSERT INTO site_settings (key, value) VALUES
   ('site_name', '我的导航-个人专属导航页-Navitem'),
   ('admin_theme', 'light'),
   ('bg_desktop_type', 'url'),
-  ('bg_desktop_value', '/background-8k'),
+  ('bg_desktop_value', 'https://wallpaperbat.com/img/389651-space-universe-blue-nebula-outer-space-darkness-stars-glow.jpg'),
   ('bg_mobile_type', 'url'),
   ('bg_mobile_value', ''),
   ('favicon_url', 'https://img.icons8.com/lollipop/100/navigation.png'),
@@ -204,10 +204,10 @@ async function doInit(env) {
   // 1) 建表（幂等）
   await env.DB.batch(DDL.map((sql) => env.DB.prepare(sql)));
 
-  // 1.5) 旧默认背景迁移到自托管 8K 背景（用户自定义背景不覆盖）
+  // 1.5) 旧默认背景迁移到外链 8K 背景（用户自定义背景不覆盖）
   try {
     await env.DB.prepare(
-      "UPDATE site_settings SET value='/background-8k' WHERE key='bg_desktop_value' AND value='https://main.ssss.nyc.mn/background.webp'"
+      "UPDATE site_settings SET value='https://wallpaperbat.com/img/389651-space-universe-blue-nebula-outer-space-darkness-stars-glow.jpg' WHERE key='bg_desktop_value' AND value IN ('https://main.ssss.nyc.mn/background.webp','/background-8k')"
     ).run();
   } catch (e) {}
 

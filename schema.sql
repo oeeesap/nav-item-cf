@@ -188,7 +188,7 @@ INSERT INTO site_settings (key, value) VALUES
   ('site_name', '我的导航'),
   ('admin_theme', 'light'),
   ('bg_desktop_type', 'url'),
-  ('bg_desktop_value', '/background-8k'),
+  ('bg_desktop_value', 'https://wallpaperbat.com/img/389651-space-universe-blue-nebula-outer-space-darkness-stars-glow.jpg'),
   ('bg_mobile_type', 'url'),
   ('bg_mobile_value', ''),
   ('favicon_url', 'https://img.icons8.com/lollipop/240/navigation.png'),
