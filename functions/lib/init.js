@@ -174,7 +174,8 @@ const SEED_SETTINGS = `INSERT INTO site_settings (key, value) VALUES
   ('bg_mobile_type', 'url'),
   ('bg_mobile_value', ''),
   ('favicon_url', 'https://img.icons8.com/lollipop/100/navigation.png'),
-  ('card_icon_style', 'tech')`;
+  ('card_icon_style', 'tech'),
+  ('site_theme', 'default')`;
 
 const SEED = [
   SEED_MENUS,

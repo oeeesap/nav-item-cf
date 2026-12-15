@@ -534,7 +534,7 @@ app.put('/settings', auth, async (c) => {
     'bg_desktop_type', 'bg_desktop_value',
     'bg_mobile_type', 'bg_mobile_value',
     'favicon_type', 'favicon_url',
-    'card_font_size', 'card_icon_size', 'card_icon_style'
+    'card_font_size', 'card_icon_size', 'card_icon_style', 'site_theme'
   ];
   let updatedCount = 0;
   const stmt = c.env.DB.prepare('INSERT OR REPLACE INTO site_settings (key, value) VALUES (?, ?)');
@@ -544,7 +544,8 @@ app.put('/settings', auth, async (c) => {
       let v = String(value);
       if (key === 'card_font_size') v = String(Math.min(24, Math.max(12, parseInt(value, 10) || 16)));
       if (key === 'card_icon_size') v = String(Math.min(72, Math.max(24, parseInt(value, 10) || 40)));
-      if (key === 'card_icon_style') v = ['tech', 'glass', 'circle', 'square', 'neon', 'plain'].includes(value) ? value : 'tech';
+      if (key === 'card_icon_style') v = ['tech', 'glass', 'circle', 'square', 'neon', 'plain', 'wide-glass', 'wide-crystal', 'wide-aurora', 'wide-pill'].includes(value) ? value : 'tech';
+      if (key === 'site_theme') v = ['default', 'night', 'green', 'navy'].includes(value) ? value : 'default';
       batch.push(stmt.bind(key, v));
       updatedCount++;
     }

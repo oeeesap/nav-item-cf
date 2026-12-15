@@ -26,6 +26,20 @@
           </div>
         </div>
 
+        <!-- 主页主题色 -->
+        <div class="tm-section">
+          <label class="tm-label">主页主题色</label>
+          <div class="tm-theme-colors">
+            <button v-for="th in siteThemes" :key="th.value" type="button"
+              :class="['tm-theme-color-btn', { active: form.site_theme === th.value }]"
+              @click="form.site_theme = th.value">
+              <span :class="['tm-theme-swatch', 'swatch-' + th.value]"></span>
+              {{ th.label }}
+            </button>
+          </div>
+          <p class="tm-hint">夜间 / 绿色 / 军蓝会改变主页遮罩、卡片玻璃色和强调色，保存后主页生效。</p>
+        </div>
+
         <!-- 站点名称 -->
         <div class="tm-section">
           <label class="tm-label">站点名称</label>
@@ -55,7 +69,9 @@
           <div class="tm-size-preview">
             <div class="tm-preview-card">
               <span :class="['tm-icon-style-demo', 'demo-' + form.card_icon_style, 'tm-preview-base']"
-                :style="{ width: (form.card_icon_size + 18) + 'px', height: (form.card_icon_size + 18) + 'px' }">
+                :style="form.card_icon_style.startsWith('wide-')
+                  ? { width: (form.card_icon_size + 38) + 'px', height: (form.card_icon_size + 12) + 'px' }
+                  : { width: (form.card_icon_size + 18) + 'px', height: (form.card_icon_size + 18) + 'px' }">
                 <img src="/default-favicon.png" :style="{ width: form.card_icon_size + 'px', height: form.card_icon_size + 'px' }" alt="" />
               </span>
               <span :style="{ fontSize: form.card_font_size + 'px' }">示例站点</span>
@@ -161,8 +177,16 @@ const form = ref({
   favicon_url: '',
   card_font_size: 16,
   card_icon_size: 40,
-  card_icon_style: 'tech'
+  card_icon_style: 'tech',
+  site_theme: 'default'
 });
+
+const siteThemes = [
+  { value: 'default', label: '默认' },
+  { value: 'night', label: '夜间' },
+  { value: 'green', label: '绿色' },
+  { value: 'navy', label: '军蓝' }
+];
 
 const iconStyles = [
   { value: 'tech', label: '科技' },
@@ -170,7 +194,11 @@ const iconStyles = [
   { value: 'circle', label: '圆形' },
   { value: 'square', label: '方形' },
   { value: 'neon', label: '霓虹' },
-  { value: 'plain', label: '简洁' }
+  { value: 'plain', label: '简洁' },
+  { value: 'wide-glass', label: '横向玻璃' },
+  { value: 'wide-crystal', label: '横向水晶' },
+  { value: 'wide-aurora', label: '横向极光' },
+  { value: 'wide-pill', label: '横向胶囊' }
 ];
 
 const saving = ref(false);
@@ -544,4 +572,26 @@ onMounted(loadSettings);
 .tm-icon-style-demo.demo-plain { background: transparent; border-color: transparent; box-shadow: none; transform: none; }
 .tm-preview-base { margin: 0 auto; }
 .tm-preview-base img { max-width: none; }
+
+.tm-theme-colors { display: flex; flex-wrap: wrap; gap: 10px; }
+.tm-theme-color-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  padding: 12px 16px 9px; border-radius: 12px; font-size: 13px; cursor: pointer;
+  border: 2px solid var(--admin-border, #e3e6ef);
+  background: var(--admin-card-bg, #fff); color: var(--admin-text, #222); transition: all .2s;
+}
+.tm-theme-color-btn.active { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56,189,248,.35), 0 0 14px rgba(56,189,248,.4); }
+.tm-theme-swatch { width: 56px; height: 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 6px 14px rgba(2,20,55,.3); }
+.swatch-default { background: linear-gradient(135deg, #38bdf8, #2566d8); }
+.swatch-night { background: linear-gradient(135deg, #0f172a, #4c1d95); }
+.swatch-green { background: linear-gradient(135deg, #065f46, #22c55e); }
+.swatch-navy { background: linear-gradient(135deg, #082f5f, #0ea5e9); }
+.tm-icon-style-demo.demo-wide-glass, .tm-icon-style-demo.demo-wide-crystal,
+.tm-icon-style-demo.demo-wide-aurora, .tm-icon-style-demo.demo-wide-pill {
+  width: 72px; height: 44px; border-radius: 16px; transform: none;
+}
+.tm-icon-style-demo.demo-wide-glass { background: linear-gradient(115deg, rgba(255,255,255,.55), rgba(125,211,252,.25)); }
+.tm-icon-style-demo.demo-wide-crystal { background: linear-gradient(120deg, rgba(224,242,254,.85), rgba(186,230,253,.35)); }
+.tm-icon-style-demo.demo-wide-aurora { background: linear-gradient(115deg, rgba(52,211,153,.55), rgba(56,189,248,.5), rgba(167,139,250,.55)); }
+.tm-icon-style-demo.demo-wide-pill { border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.14)); }
 </style>

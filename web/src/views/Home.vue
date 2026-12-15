@@ -1,5 +1,5 @@
 <template>
-  <div class="home-container" :style="bgStyle">
+  <div class="home-container" :class="`theme-${siteTheme}`" :style="bgStyle">
     <div class="menu-bar-fixed">
       <MenuBar 
         :menus="menus" 
@@ -128,13 +128,17 @@ const bgUrl = ref('https://wallpaperbat.com/img/389651-space-universe-blue-nebul
 const cardFontSize = ref(16);
 const cardIconSize = ref(40);
 const cardIconStyle = ref('tech');
+const siteTheme = ref('default');
 function applySizeSettings(s) {
   const f = parseInt(s?.card_font_size, 10);
   const i = parseInt(s?.card_icon_size, 10);
   if (f) cardFontSize.value = Math.min(24, Math.max(12, f));
   if (i) cardIconSize.value = Math.min(72, Math.max(24, i));
-  if (['tech', 'glass', 'circle', 'square', 'neon', 'plain'].includes(s?.card_icon_style)) {
+  if (['tech', 'glass', 'circle', 'square', 'neon', 'plain', 'wide-glass', 'wide-crystal', 'wide-aurora', 'wide-pill'].includes(s?.card_icon_style)) {
     cardIconStyle.value = s.card_icon_style;
+  }
+  if (['default', 'night', 'green', 'navy'].includes(s?.site_theme)) {
+    siteTheme.value = s.site_theme;
   }
 }
 
@@ -349,7 +353,7 @@ function handleLogoError(event) {
   transition: color 0.2s, background 0.2s;
 }
 .engine-btn.active, .engine-btn:hover {
-  color: #399dff;
+  color: var(--theme-accent, #399dff);
   background: #ffffff1a;
 }
 
@@ -407,7 +411,7 @@ function handleLogoError(event) {
 }
 
 .search-btn:hover {
-  background: #3367d6;
+  background: var(--theme-accent-strong, #3367d6);
 }
 
 .home-container {
@@ -430,7 +434,7 @@ function handleLogoError(event) {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--theme-overlay, rgba(0, 0, 0, 0.3));
   z-index: 1;
 }
 
@@ -540,7 +544,7 @@ function handleLogoError(event) {
 }
 
 .friend-link-btn:hover {
-  color: #1976d2;
+  color: var(--theme-accent, #1976d2);
   transform: translateY(-1px);
 }
 
@@ -698,7 +702,7 @@ function handleLogoError(event) {
   transition: color 0.2s;
 }
 .footer-link:hover {
-  color: #1976d2;
+  color: var(--theme-accent, #1976d2);
 }
 
 :deep(.menu-bar) {
@@ -805,5 +809,25 @@ function handleLogoError(event) {
     justify-content: center;
     gap: 20px;
   }
+}
+
+/* 主题色（后台主题管理可选）：夜间 / 绿色 / 军蓝，默认不改变原样 */
+.home-container.theme-night {
+  --theme-accent: #a78bfa; --theme-accent-strong: #7c3aed;
+  --theme-overlay: linear-gradient(180deg, rgba(2,6,23,.72), rgba(10,8,35,.62));
+  --theme-card-bg: rgba(15,23,42,.45); --theme-card-hover: rgba(30,27,75,.55);
+  --theme-card-border: rgba(167,139,250,.35); --theme-glow: rgba(139,92,246,.55);
+}
+.home-container.theme-green {
+  --theme-accent: #4ade80; --theme-accent-strong: #16a34a;
+  --theme-overlay: linear-gradient(180deg, rgba(2,44,34,.55), rgba(6,78,59,.42));
+  --theme-card-bg: rgba(6,78,59,.32); --theme-card-hover: rgba(5,150,105,.38);
+  --theme-card-border: rgba(74,222,128,.4); --theme-glow: rgba(52,211,153,.55);
+}
+.home-container.theme-navy {
+  --theme-accent: #38bdf8; --theme-accent-strong: #0369a1;
+  --theme-overlay: linear-gradient(180deg, rgba(4,25,55,.62), rgba(8,47,95,.5));
+  --theme-card-bg: rgba(10,42,88,.4); --theme-card-hover: rgba(14,80,150,.45);
+  --theme-card-border: rgba(56,189,248,.45); --theme-glow: rgba(56,189,248,.6);
 }
 </style> 

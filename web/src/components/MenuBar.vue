@@ -95,18 +95,18 @@ function hideSubMenu(menuId) {
   left: 50%;
   width: 0;
   height: 2px;
-  background: #399dff;
+  background: var(--theme-accent, #399dff);
   transition: all 0.3s ease;
   transform: translateX(-50%);
 }
 
 .menu-bar button:hover {
-  color: #399dff;
+  color: var(--theme-accent, #399dff);
   transform: translateY(-1px);
 }
 
 .menu-bar button.active {
-  color: #399dff;
+  color: var(--theme-accent, #399dff);
 }
 
 .menu-bar button.active::before {
@@ -157,13 +157,13 @@ function hideSubMenu(menuId) {
 
 .sub-menu-item:hover {
   background: rgba(57, 157, 255, 0.25) !important;
-  color: #399dff !important;
+  color: var(--theme-accent, #399dff) !important;
   transform: none !important;
 }
 
 .sub-menu-item.active {
   background: rgba(57, 157, 255, 0.35) !important;
-  color: #399dff !important;
+  color: var(--theme-accent, #399dff) !important;
   font-weight: 500 !important;
 }
 
