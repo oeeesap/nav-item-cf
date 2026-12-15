@@ -621,6 +621,35 @@ function truncate(str) {
   transform: translateY(-3px) scale(1.04);
 }
 
+/* 透明图标（后台可选）：无底座，图标直接显示 */
+.icon-style-transparent .icon-base {
+  --base-size: var(--card-icon-size, 40px);
+  width: var(--card-icon-size, 40px);
+  height: var(--card-icon-size, 40px);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation: none;
+  transform: none;
+}
+.icon-style-transparent .icon-base::before,
+.icon-style-transparent .icon-base::after { display: none; }
+.icon-style-transparent .link-icon {
+  border-radius: 0;
+  transform: none;
+  filter: none;
+}
+.icon-style-transparent .link-item:hover .icon-base { transform: translateY(-2px) scale(1.05); }
+@media (max-width: 640px) {
+  .layout-wide.icon-style-transparent .icon-base {
+    width: calc(var(--card-icon-size, 40px) * .82);
+    height: calc(var(--card-icon-size, 40px) * .82);
+  }
+}
+
 /* 动画样式 */
 /* 从下往上滑入动画 */
 .animate-slideUp .link-item {

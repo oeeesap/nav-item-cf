@@ -239,7 +239,8 @@ const iconStyles = [
   { value: 'minimal', label: '极简' },
   { value: 'wood', label: '木纹' },
   { value: 'paper', label: '纸感' },
-  { value: 'clay', label: '陶土' }
+  { value: 'clay', label: '陶土' },
+  { value: 'transparent', label: '透明' }
 ];
 
 const saving = ref(false);
@@ -622,6 +623,7 @@ onMounted(loadSettings);
 .tm-icon-style-demo.demo-wood { border-radius: 26%; border-color: rgba(120,72,40,.65); background: repeating-linear-gradient(93deg, #b07a4a 0 5px, #9c6639 5px 7px, #c08a55 7px 13px, #a06a3c 13px 15px); box-shadow: inset 0 1px 0 rgba(255,235,205,.55), inset 0 -8px 14px rgba(80,45,20,.35), 0 8px 16px rgba(80,45,20,.35); }
 .tm-icon-style-demo.demo-paper { border-radius: 18%; border-color: #e7e0cf; background: linear-gradient(160deg, #fffdf6, #f5efdd); box-shadow: inset 0 0 0 1px rgba(180,160,110,.18), 0 5px 12px rgba(100,85,50,.25); }
 .tm-icon-style-demo.demo-clay { border-radius: 36%; border-color: rgba(255,220,200,.7); background: linear-gradient(150deg, #e8a07d, #cf7350 58%, #b85c3e); box-shadow: inset 0 2px 3px rgba(255,235,220,.65), inset 0 -8px 14px rgba(120,50,25,.32), 0 8px 16px rgba(120,55,30,.35); }
+.tm-icon-style-demo.demo-transparent { background: transparent; border: none; border-radius: 0; box-shadow: none; transform: none; }
 .tm-preview-base { margin: 0 auto; }
 .tm-preview-base img { max-width: none; }
 

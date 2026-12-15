@@ -136,7 +136,7 @@ function applySizeSettings(s) {
   const i = parseInt(s?.card_icon_size, 10);
   if (f) cardFontSize.value = Math.min(24, Math.max(12, f));
   if (i) cardIconSize.value = Math.min(72, Math.max(24, i));
-  if (['tech', 'glass', 'circle', 'square', 'neon', 'plain', 'wide-glass', 'wide-crystal', 'wide-aurora', 'wide-pill', 'soft', 'cream', 'minimal', 'wood', 'paper', 'clay'].includes(s?.card_icon_style)) {
+  if (['tech', 'glass', 'circle', 'square', 'neon', 'plain', 'wide-glass', 'wide-crystal', 'wide-aurora', 'wide-pill', 'soft', 'cream', 'minimal', 'wood', 'paper', 'clay', 'transparent'].includes(s?.card_icon_style)) {
     cardIconStyle.value = s.card_icon_style;
   }
   if (['wide', 'grid'].includes(s?.card_layout)) {
