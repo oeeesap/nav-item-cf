@@ -220,11 +220,11 @@ async function doInit(env) {
   // 1.6) logo 默认改小：一次性把已存的过大图标（>40px，如旧最大值 72）迁到新默认 32px；
   // 用标记键保证只迁一次，之后用户在后台再调大不会被改回
   try {
-    const marker = await env.DB.prepare("SELECT value FROM site_settings WHERE key='card_icon_size_default_v2'").first();
+    const marker = await env.DB.prepare("SELECT value FROM site_settings WHERE key='card_icon_size_default_v3'").first();
     if (!marker) {
       await env.DB.batch([
         env.DB.prepare("UPDATE site_settings SET value='32' WHERE key='card_icon_size' AND CAST(value AS INTEGER) > 40"),
-        env.DB.prepare("INSERT OR REPLACE INTO site_settings (key, value) VALUES ('card_icon_size_default_v2', '1')"),
+        env.DB.prepare("INSERT OR REPLACE INTO site_settings (key, value) VALUES ('card_icon_size_default_v3', '1')"),
       ]);
     }
   } catch (e) {}
