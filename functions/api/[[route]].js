@@ -379,28 +379,42 @@ async function saveToR2(c, field, prefix) {
     });
     return filename;
   }
-  // 没绑 R2（不用绑卡）：备用 logo 等上传文件直接存 KV + D1，/uploads/ 从那里读
-  const value = {
-    contentType: file.type || 'application/octet-stream',
-    data: bytesToBase64(new Uint8Array(buf)),
-    updatedAt: new Date().toISOString(),
-  };
-  const kv = logoKv(c.env);
-  if (kv) {
-    try { await kv.put('file:' + filename, JSON.stringify(value)); } catch (e) {}
+  // 没绑 R2（不用绑卡）：上传文件存 D1，/uploads/ 从那里读。
+  // D1 单行有大小上限，大背景图 base64 后很容易超限导致上传失败，
+  // 所以分片存：主行 data 存 JSON 元信息 {parts:n}，分片行 key#0..n-1。
+  if (buf.byteLength > 12 * 1024 * 1024) {
+    throw new Error('图片太大了（超过 12MB），请换一张小一点的');
   }
-  await c.env.DB.prepare(
+  const b64 = bytesToBase64(new Uint8Array(buf));
+  const contentType = file.type || 'application/octet-stream';
+  const updatedAt = new Date().toISOString();
+  const CHUNK = 400000;
+  const parts = Math.max(1, Math.ceil(b64.length / CHUNK));
+  const kv = logoKv(c.env);
+  if (kv && b64.length <= 20 * 1024 * 1024) {
+    try { await kv.put('file:' + filename, JSON.stringify({ contentType, data: b64, updatedAt })); } catch (e) {}
+  }
+  const stmt = c.env.DB.prepare(
     `INSERT INTO stored_files (key, content_type, data, updated_at) VALUES (?, ?, ?, ?)
      ON CONFLICT(key) DO UPDATE SET content_type=excluded.content_type,
        data=excluded.data, updated_at=excluded.updated_at`
-  ).bind(filename, value.contentType, value.data, value.updatedAt).run();
+  );
+  const batch = [stmt.bind(filename, contentType, JSON.stringify({ parts }), updatedAt)];
+  for (let i = 0; i < parts; i++) {
+    batch.push(stmt.bind(filename + '#' + i, contentType, b64.slice(i * CHUNK, (i + 1) * CHUNK), updatedAt));
+  }
+  await c.env.DB.batch(batch);
   return filename;
 }
 
 app.post('/upload', auth, async (c) => {
-  const filename = await saveToR2(c, 'logo', '');
-  if (!filename) return c.json({ error: 'No file uploaded' }, 400);
-  return c.json({ filename, url: '/uploads/' + filename });
+  try {
+    const filename = await saveToR2(c, 'logo', '');
+    if (!filename) return c.json({ error: 'No file uploaded' }, 400);
+    return c.json({ filename, url: '/uploads/' + filename });
+  } catch (e) {
+    return c.json({ error: '上传失败：' + (e && e.message ? e.message : e) }, 500);
+  }
 });
 
 // ==================== 广告 ====================
@@ -560,9 +574,13 @@ app.put('/settings', auth, async (c) => {
 });
 
 app.post('/settings/upload-bg', auth, async (c) => {
-  const filename = await saveToR2(c, 'bg', 'bg-');
-  if (!filename) return c.json({ code: 400, message: '未选择文件' }, 400);
-  return c.json({ code: 200, data: { url: '/uploads/' + filename } });
+  try {
+    const filename = await saveToR2(c, 'bg', 'bg-');
+    if (!filename) return c.json({ code: 400, message: '未选择文件' }, 400);
+    return c.json({ code: 200, data: { url: '/uploads/' + filename } });
+  } catch (e) {
+    return c.json({ code: 500, message: '上传失败：' + (e && e.message ? e.message : e) }, 500);
+  }
 });
 
 export const onRequest = handle(app);

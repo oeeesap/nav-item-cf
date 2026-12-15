@@ -138,6 +138,22 @@
           </div>
         </div>
 
+        
+        <!-- 默认壁纸库 -->
+        <div class="tm-section">
+          <label class="tm-label">默认壁纸</label>
+          <p class="tm-hint">点一张就设为桌面背景（移动端留空时跟随），再点保存设置生效；也可以一键恢复默认壁纸。</p>
+          <div class="tm-wallpapers">
+            <button v-for="w in defaultWallpapers" :key="w.url" type="button"
+              :class="['tm-wallpaper', { active: form.bg_desktop_value === w.url }]"
+              @click="pickWallpaper(w)">
+              <img :src="w.thumb" :alt="w.label" loading="lazy" />
+              <span>{{ w.label }}</span>
+            </button>
+          </div>
+          <button type="button" class="tm-restore-btn" @click="restoreDefaultBg">恢复默认壁纸</button>
+        </div>
+
         <!-- 桌面端背景图片 -->
         <div class="tm-section">
           <label class="tm-label">桌面端背景图片</label>
@@ -262,6 +278,36 @@ const iconStyles = [
   { value: 'transparent', label: '透明' }
 ];
 
+const DEFAULT_BG = 'https://wallpaperbat.com/img/389651-space-universe-blue-nebula-outer-space-darkness-stars-glow.jpg';
+const unsplash = (id) => ({
+  url: `https://images.unsplash.com/${id}?w=3840&q=90&auto=format&fit=crop`,
+  thumb: `https://images.unsplash.com/${id}?w=400&q=60&auto=format&fit=crop`
+});
+const defaultWallpapers = [
+  { label: '军蓝星云（默认）', url: DEFAULT_BG, thumb: DEFAULT_BG },
+  { label: '山间晨光', ...unsplash('photo-1469474968028-56623f02e42e') },
+  { label: '森林', ...unsplash('photo-1441974231531-c6227db76b6e') },
+  { label: '云雾山峦', ...unsplash('photo-1470071459604-3b5ec3a7fe05') },
+  { label: '雪山', ...unsplash('photo-1506905925346-21bda4d32df4') },
+  { label: '星空雪山', ...unsplash('photo-1519681393784-d120267933ba') },
+  { label: '湖畔山色', ...unsplash('photo-1493246507139-91e8fad9978e') },
+  { label: '草原落日', ...unsplash('photo-1472214103451-9374bd1c798e') },
+  { label: '海滩', ...unsplash('photo-1507525428034-b723cf961d3e') }
+];
+
+function pickWallpaper(w) {
+  form.value.bg_desktop_type = 'url';
+  form.value.bg_desktop_value = w.url;
+}
+
+function restoreDefaultBg() {
+  form.value.bg_desktop_type = 'url';
+  form.value.bg_desktop_value = DEFAULT_BG;
+  form.value.bg_mobile_type = 'url';
+  form.value.bg_mobile_value = '';
+  saveSettings();
+}
+
 const saving = ref(false);
 const saveMsg = ref('');
 const saveMsgType = ref('success');
@@ -311,7 +357,7 @@ const saveSettings = async () => {
       headers: getHeaders(),
       body: JSON.stringify(form.value)
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (data.code === 200) {
       saveMsg.value = '保存成功';
       saveMsgType.value = 'success';
@@ -333,6 +379,31 @@ const saveSettings = async () => {
 };
 
 /**
+ * 上传前压缩大图：最长边 3840px，转 JPEG
+ */
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const maxSide = 3840;
+      const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.naturalWidth * scale);
+      canvas.height = Math.round(img.naturalHeight * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => {
+        if (!blob) return reject(new Error('compress failed'));
+        resolve(new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }));
+      }, 'image/jpeg', 0.88);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image load failed')); };
+    img.src = url;
+  });
+}
+
+/**
  * 处理背景图片上传
  * @param {Event} e - 文件选择事件
  * @param {'desktop'|'mobile'} target - 上传目标
@@ -344,8 +415,13 @@ const handleUpload = async (e, target) => {
   const loading = target === 'desktop' ? uploadingDesktop : (target === 'mobile' ? uploadingMobile : uploadingFavicon);
   loading.value = true;
 
+  // 大图先在浏览器里压一压（最长边 2560、JPEG），避免上传失败/太慢；小图和图标原样传
+  let uploadFile = file;
+  if (target !== 'favicon' && file.size > 1536 * 1024 && /^image\//.test(file.type)) {
+    try { uploadFile = await compressImage(file); } catch (e) {}
+  }
   const formData = new FormData();
-  formData.append('bg', file);
+  formData.append('bg', uploadFile);
 
   try {
     const res = await fetch('/api/settings/upload-bg', {
@@ -353,7 +429,7 @@ const handleUpload = async (e, target) => {
       headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` },
       body: formData
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (data.code === 200) {
       if (target === 'desktop') {
         form.value.bg_desktop_value = data.data.url;
@@ -363,12 +439,13 @@ const handleUpload = async (e, target) => {
         form.value.favicon_url = data.data.url;
       }
     } else {
-      alert(data.message || '上传失败');
+      alert(data.message || ('上传失败（' + res.status + '）'));
     }
   } catch (error) {
-    alert('上传失败');
+    alert('上传失败：' + (error && error.message ? error.message : error));
   } finally {
     loading.value = false;
+    e.target.value = '';
   }
 };
 
@@ -687,6 +764,13 @@ onMounted(loadSettings);
   display: block; height: 9px; border-radius: 3px;
   background: linear-gradient(120deg, rgba(255,255,255,.75), rgba(125,211,252,.65));
 }
+.tm-wallpapers { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 12px 0; }
+.tm-wallpaper { padding: 0; border: 2px solid var(--admin-border, #e3e6ef); border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--admin-card-bg, #fff); color: var(--admin-text, #222); font-size: 13px; }
+.tm-wallpaper img { width: 100%; height: 80px; object-fit: cover; display: block; }
+.tm-wallpaper span { display: block; padding: 6px 4px; }
+.tm-wallpaper.active { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56,189,248,.35); }
+.tm-restore-btn { padding: 8px 18px; border-radius: 6px; font-size: 14px; cursor: pointer; border: 1px solid var(--admin-border, #d0d7e2); background: var(--admin-card-bg, #fff); color: var(--admin-text, #222); }
+.tm-restore-btn:hover { background: var(--admin-active-bg, #f5f6fa); }
 </style>
 
 <style scoped>

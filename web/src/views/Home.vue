@@ -158,6 +158,21 @@ function applySizeSettings(s) {
   }
 }
 
+const DEFAULT_BG = 'https://wallpaperbat.com/img/389651-space-universe-blue-nebula-outer-space-darkness-stars-glow.jpg';
+function normalizeBg(v) {
+  return ['https://main.ssss.nyc.mn/background.webp', '/background-8k'].includes(v) ? DEFAULT_BG : v;
+}
+// 背景图加载不了（旧上传文件丢失等）自动恢复默认壁纸，不留白
+function setBg(url) {
+  const target = normalizeBg(url) || DEFAULT_BG;
+  bgUrl.value = target;
+  if (target !== DEFAULT_BG) {
+    const img = new Image();
+    img.onerror = () => { if (bgUrl.value === target) bgUrl.value = DEFAULT_BG; };
+    img.src = target;
+  }
+}
+
 // NOTE: 同步从 localStorage 读取缓存的背景图，避免页面加载时闪烁默认壁纸
 try {
   const cached = localStorage.getItem('siteSettings');
@@ -166,9 +181,9 @@ try {
     applySizeSettings(s);
     const mobile = window.innerWidth <= 768;
     if (mobile && s.bg_mobile_value) {
-      bgUrl.value = s.bg_mobile_value;
+      setBg(s.bg_mobile_value);
     } else if (s.bg_desktop_value) {
-      bgUrl.value = ['https://main.ssss.nyc.mn/background.webp','/background-8k'].includes(s.bg_desktop_value) ? 'https://wallpaperbat.com/img/389651-space-universe-blue-nebula-outer-space-darkness-stars-glow.jpg' : s.bg_desktop_value;
+      setBg(s.bg_desktop_value);
     }
   }
 } catch (_e) {}
@@ -250,9 +265,11 @@ onMounted(async () => {
       applySizeSettings(s);
       // 动态背景图：移动端优先使用移动端图，无则回退桌面端
       if (isMobile() && s.bg_mobile_value) {
-        bgUrl.value = s.bg_mobile_value;
+        setBg(s.bg_mobile_value);
       } else if (s.bg_desktop_value) {
-        bgUrl.value = ['https://main.ssss.nyc.mn/background.webp','/background-8k'].includes(s.bg_desktop_value) ? 'https://wallpaperbat.com/img/389651-space-universe-blue-nebula-outer-space-darkness-stars-glow.jpg' : s.bg_desktop_value;
+        setBg(s.bg_desktop_value);
+      } else {
+        setBg('');
       }
       // 动态站点名称
       if (s.site_name) {

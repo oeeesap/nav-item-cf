@@ -46,7 +46,26 @@ export async function onRequestGet({ params, env }) {
         'SELECT content_type, data FROM stored_files WHERE key = ?'
       ).bind(key).first();
       if (row && row.data) {
-        return new Response(base64ToBytes(row.data), {
+        let b64 = row.data;
+        // 分片存储：主行是 {parts:n} 元信息，拼回分片
+        if (b64.startsWith('{')) {
+          try {
+            const meta = JSON.parse(b64);
+            if (meta && meta.parts) {
+              const chunks = [];
+              for (let i = 0; i < meta.parts; i++) {
+                const part = await env.DB.prepare(
+                  'SELECT data FROM stored_files WHERE key = ?'
+                ).bind(key + '#' + i).first();
+                if (!part || !part.data) { chunks.length = 0; break; }
+                chunks.push(part.data);
+              }
+              b64 = chunks.join('');
+            }
+          } catch (e) { b64 = ''; }
+        }
+        if (!b64) return new Response('Not found', { status: 404 });
+        return new Response(base64ToBytes(b64), {
           headers: {
             'Content-Type': row.content_type || 'application/octet-stream',
             'Cache-Control': 'public, max-age=31536000, immutable',
