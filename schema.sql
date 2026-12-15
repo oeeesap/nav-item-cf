@@ -204,4 +204,5 @@ INSERT INTO site_settings (key, value) VALUES
   ('icon_hue', '0'),
   ('icon_saturate', '100'),
   ('icon_brightness', '100'),
-  ('icon_contrast', '100');
+  ('icon_contrast', '100'),
+  ('icon_tint', 'none');

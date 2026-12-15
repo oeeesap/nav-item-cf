@@ -99,6 +99,19 @@
               {{ st.label }}
             </button>
           </div>
+          <label class="tm-label" style="margin-top:16px;">图标调色（色块）</label>
+          <div class="tm-tint-swatches" @mouseleave="previewTint = null">
+            <button v-for="tc in iconTints" :key="tc.value" type="button"
+              :class="['tm-tint-btn', { active: form.icon_tint === tc.value, previewing: previewTint === tc.value }]"
+              @mouseenter="previewTint = tc.value" @focus="previewTint = tc.value" @blur="previewTint = null"
+              @touchstart.passive="previewTint = tc.value"
+              @click="form.icon_tint = tc.value">
+              <span class="tm-tint-dot" :style="{ background: tc.swatch }"></span>
+              <img src="/default-favicon.png" class="tm-tint-sample" :style="{ filter: tintFilter(tc.value) }" alt="" />
+              {{ tc.label }}
+            </button>
+          </div>
+          <p class="tm-hint">黄 / 橙 / 蓝 / 紫 / 黑 / 白 / 青等单色染色：每个色块里就是染色后的示例图标，悬停（手机轻触）先在下方大预览里看效果，点选后保存主页生效；选「原色」恢复图标本来的颜色。下面的色相 / 饱和 / 光亮 / 对比滑杆还能在此基础上微调。</p>
           <label class="tm-label" style="margin-top:16px;">图标颜色（色相）：{{ form.icon_hue }}°</label>
           <input type="range" min="-180" max="180" step="1" v-model.number="form.icon_hue" class="tm-range" />
           <label class="tm-label" style="margin-top:16px;">图标饱和度：{{ form.icon_saturate }}%</label>
@@ -249,7 +262,8 @@ const form = ref({
   icon_hue: 0,
   icon_saturate: 100,
   icon_brightness: 100,
-  icon_contrast: 100
+  icon_contrast: 100,
+  icon_tint: 'none'
 });
 
 const siteThemes = [
@@ -267,9 +281,41 @@ const siteThemes = [
 
 const cardColumnOptions = [3, 4, 5, 6, 7, 8];
 
-const iconFilter = computed(() =>
-  `hue-rotate(${form.value.icon_hue}deg) saturate(${form.value.icon_saturate}%) brightness(${form.value.icon_brightness}%) contrast(${form.value.icon_contrast}%)`);
+const iconTints = [
+  { value: 'none', label: '原色', swatch: 'linear-gradient(135deg,#f87171,#facc15 35%,#4ade80 60%,#38bdf8 85%,#a78bfa)' },
+  { value: 'yellow', label: '黄', swatch: '#facc15' },
+  { value: 'orange', label: '橙', swatch: '#fb923c' },
+  { value: 'blue', label: '蓝', swatch: '#3b82f6' },
+  { value: 'purple', label: '紫', swatch: '#a855f7' },
+  { value: 'black', label: '黑', swatch: '#111827' },
+  { value: 'white', label: '白', swatch: '#ffffff' },
+  { value: 'cyan', label: '青', swatch: '#22d3ee' },
+  { value: 'red', label: '红', swatch: '#ef4444' },
+  { value: 'green', label: '绿', swatch: '#22c55e' },
+  { value: 'pink', label: '粉', swatch: '#f472b6' }
+];
+const TINT_FILTERS = {
+  yellow: 'grayscale(1) sepia(1) saturate(420%) hue-rotate(8deg)',
+  orange: 'grayscale(1) sepia(1) saturate(520%) hue-rotate(-12deg)',
+  blue: 'grayscale(1) sepia(1) saturate(420%) hue-rotate(178deg)',
+  purple: 'grayscale(1) sepia(1) saturate(360%) hue-rotate(-128deg)',
+  black: 'grayscale(1) brightness(0)',
+  white: 'grayscale(1) brightness(0) invert(1)',
+  cyan: 'grayscale(1) sepia(1) saturate(420%) hue-rotate(143deg)',
+  red: 'grayscale(1) sepia(1) saturate(520%) hue-rotate(-42deg)',
+  green: 'grayscale(1) sepia(1) saturate(360%) hue-rotate(88deg)',
+  pink: 'grayscale(1) sepia(1) saturate(320%) hue-rotate(-72deg)'
+};
+function tintFilter(v) { return TINT_FILTERS[v] || 'none'; }
+// 悬停/轻触色块时先预览（不改已选值），移开恢复已选颜色
+const previewTint = ref(null);
+const iconFilter = computed(() => {
+  const tint = previewTint.value ?? form.value.icon_tint;
+  const base = TINT_FILTERS[tint] ? TINT_FILTERS[tint] + ' ' : '';
+  return `${base}hue-rotate(${form.value.icon_hue}deg) saturate(${form.value.icon_saturate}%) brightness(${form.value.icon_brightness}%) contrast(${form.value.icon_contrast}%)`;
+});
 function resetIconColor() {
+  form.value.icon_tint = 'none';
   form.value.icon_hue = 0;
   form.value.icon_saturate = 100;
   form.value.icon_brightness = 100;
@@ -366,6 +412,7 @@ const loadSettings = async () => {
       form.value.icon_saturate = Math.min(200, Math.max(0, isNaN(parseInt(form.value.icon_saturate, 10)) ? 100 : parseInt(form.value.icon_saturate, 10)));
       form.value.icon_brightness = Math.min(150, Math.max(50, parseInt(form.value.icon_brightness, 10) || 100));
       form.value.icon_contrast = Math.min(150, Math.max(50, parseInt(form.value.icon_contrast, 10) || 100));
+      if (!['none', 'yellow', 'orange', 'blue', 'purple', 'black', 'white', 'cyan', 'red', 'green', 'pink'].includes(form.value.icon_tint)) form.value.icon_tint = 'none';
     }
   } catch (error) {
     console.error('Failed to load settings:', error);
@@ -724,6 +771,17 @@ onMounted(loadSettings);
 .tm-preview-base { margin: 0 auto; }
 .tm-preview-base img { max-width: none; }
 
+.tm-tint-swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.tm-tint-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 10px 12px 8px; border-radius: 12px; font-size: 13px; cursor: pointer;
+  border: 2px solid var(--admin-border, #e3e6ef);
+  background: linear-gradient(160deg, #16305e, #0a1c3d); color: #dbeafe; transition: all .2s;
+}
+.tm-tint-btn:hover, .tm-tint-btn.previewing { border-color: rgba(56,189,248,.7); transform: translateY(-2px); }
+.tm-tint-btn.active { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56,189,248,.35), 0 0 16px rgba(56,189,248,.45); color: #fff; }
+.tm-tint-dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,.75); box-shadow: 0 3px 8px rgba(2,20,55,.45), inset 0 1px 2px rgba(255,255,255,.6); }
+.tm-tint-sample { width: 30px; height: 30px; object-fit: contain; }
 .tm-theme-colors { display: flex; flex-wrap: wrap; gap: 10px; }
 .tm-theme-color-btn {
   display: flex; flex-direction: column; align-items: center; gap: 7px;

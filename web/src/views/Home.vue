@@ -52,7 +52,7 @@
       </a>
     </div>
     
-    <CardGrid :cards="filteredCards" :font-size="cardFontSize" :icon-size="cardIconSize" :icon-style="cardIconStyle" :layout="cardLayout" :columns="cardColumns" :card-width="cardWidth" :card-gap="cardGap" :card-height="cardHeight" :icon-hue="iconHue" :icon-saturate="iconSaturate" :icon-brightness="iconBrightness" :icon-contrast="iconContrast"/>
+    <CardGrid :cards="filteredCards" :font-size="cardFontSize" :icon-size="cardIconSize" :icon-style="cardIconStyle" :layout="cardLayout" :columns="cardColumns" :card-width="cardWidth" :card-gap="cardGap" :card-height="cardHeight" :icon-hue="iconHue" :icon-saturate="iconSaturate" :icon-brightness="iconBrightness" :icon-contrast="iconContrast" :icon-tint="iconTint"/>
     
     <footer class="footer">
       <div class="footer-content">
@@ -138,6 +138,7 @@ const iconHue = ref(0);
 const iconSaturate = ref(100);
 const iconBrightness = ref(100);
 const iconContrast = ref(100);
+const iconTint = ref('none');
 function applySizeSettings(s) {
   const f = parseInt(s?.card_font_size, 10);
   const i = parseInt(s?.card_icon_size, 10);
@@ -165,6 +166,9 @@ function applySizeSettings(s) {
   if (!isNaN(ib)) iconBrightness.value = Math.min(150, Math.max(50, ib));
   const ic = parseInt(s?.icon_contrast, 10);
   if (!isNaN(ic)) iconContrast.value = Math.min(150, Math.max(50, ic));
+  if (['none', 'yellow', 'orange', 'blue', 'purple', 'black', 'white', 'cyan', 'red', 'green', 'pink'].includes(s?.icon_tint)) {
+    iconTint.value = s.icon_tint;
+  }
   if (['default', 'night', 'green', 'navy', 'ocean', 'sunset', 'forest', 'amber', 'crimson', 'graphite'].includes(s?.site_theme)) {
     siteTheme.value = s.site_theme;
   }

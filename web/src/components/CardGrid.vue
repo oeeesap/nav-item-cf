@@ -37,8 +37,23 @@ const props = defineProps({
   iconHue: { type: Number, default: 0 },
   iconSaturate: { type: Number, default: 100 },
   iconBrightness: { type: Number, default: 100 },
-  iconContrast: { type: Number, default: 100 }
+  iconContrast: { type: Number, default: 100 },
+  // 后台可选图标单色染色：none 原色 / yellow 黄 / orange 橙 / blue 蓝 / purple 紫 / black 黑 / white 白 / cyan 青 / red 红 / green 绿 / pink 粉
+  iconTint: { type: String, default: 'none' }
 });
+
+const TINT_FILTERS = {
+  yellow: 'grayscale(1) sepia(1) saturate(420%) hue-rotate(8deg)',
+  orange: 'grayscale(1) sepia(1) saturate(520%) hue-rotate(-12deg)',
+  blue: 'grayscale(1) sepia(1) saturate(420%) hue-rotate(178deg)',
+  purple: 'grayscale(1) sepia(1) saturate(360%) hue-rotate(-128deg)',
+  black: 'grayscale(1) brightness(0)',
+  white: 'grayscale(1) brightness(0) invert(1)',
+  cyan: 'grayscale(1) sepia(1) saturate(420%) hue-rotate(143deg)',
+  red: 'grayscale(1) sepia(1) saturate(520%) hue-rotate(-42deg)',
+  green: 'grayscale(1) sepia(1) saturate(360%) hue-rotate(88deg)',
+  pink: 'grayscale(1) sepia(1) saturate(320%) hue-rotate(-72deg)'
+};
 
 const normalizedColumns = computed(() => Math.min(8, Math.max(3, parseInt(props.columns, 10) || 5)));
 
@@ -48,7 +63,7 @@ const sizeStyle = computed(() => ({
   '--card-width': Math.min(115, Math.max(70, parseInt(props.cardWidth, 10) || 100)),
   '--card-gap': `${Math.min(40, Math.max(8, parseInt(props.cardGap, 10) || 22))}px`,
   '--card-height': `${Math.min(80, Math.max(36, parseInt(props.cardHeight, 10) || 52))}px`,
-  '--icon-filter': `hue-rotate(${Math.min(180, Math.max(-180, parseInt(props.iconHue, 10) || 0))}deg) saturate(${Math.min(200, Math.max(0, isNaN(parseInt(props.iconSaturate, 10)) ? 100 : parseInt(props.iconSaturate, 10)))}%) brightness(${Math.min(150, Math.max(50, parseInt(props.iconBrightness, 10) || 100))}%) contrast(${Math.min(150, Math.max(50, parseInt(props.iconContrast, 10) || 100))}%) drop-shadow(0 5px 8px rgba(2, 20, 55, .42))`
+  '--icon-filter': `${TINT_FILTERS[props.iconTint] ? TINT_FILTERS[props.iconTint] + ' ' : ''}hue-rotate(${Math.min(180, Math.max(-180, parseInt(props.iconHue, 10) || 0))}deg) saturate(${Math.min(200, Math.max(0, isNaN(parseInt(props.iconSaturate, 10)) ? 100 : parseInt(props.iconSaturate, 10)))}%) brightness(${Math.min(150, Math.max(50, parseInt(props.iconBrightness, 10) || 100))}%) contrast(${Math.min(150, Math.max(50, parseInt(props.iconContrast, 10) || 100))}%) drop-shadow(0 5px 8px rgba(2, 20, 55, .42))`
 }));
 
 // 动画状态

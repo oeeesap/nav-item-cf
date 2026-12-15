@@ -548,7 +548,7 @@ app.put('/settings', auth, async (c) => {
     'bg_desktop_type', 'bg_desktop_value',
     'bg_mobile_type', 'bg_mobile_value',
     'favicon_type', 'favicon_url',
-    'card_font_size', 'card_icon_size', 'card_icon_style', 'site_theme', 'card_layout', 'card_columns', 'card_width', 'card_gap', 'card_height', 'icon_hue', 'icon_saturate', 'icon_brightness', 'icon_contrast'
+    'card_font_size', 'card_icon_size', 'card_icon_style', 'site_theme', 'card_layout', 'card_columns', 'card_width', 'card_gap', 'card_height', 'icon_hue', 'icon_saturate', 'icon_brightness', 'icon_contrast', 'icon_tint'
   ];
   let updatedCount = 0;
   const stmt = c.env.DB.prepare('INSERT OR REPLACE INTO site_settings (key, value) VALUES (?, ?)');
@@ -569,6 +569,7 @@ app.put('/settings', auth, async (c) => {
       if (key === 'icon_saturate') v = String(Math.min(200, Math.max(0, isNaN(parseInt(value, 10)) ? 100 : parseInt(value, 10))));
       if (key === 'icon_brightness') v = String(Math.min(150, Math.max(50, parseInt(value, 10) || 100)));
       if (key === 'icon_contrast') v = String(Math.min(150, Math.max(50, parseInt(value, 10) || 100)));
+      if (key === 'icon_tint') v = ['none', 'yellow', 'orange', 'blue', 'purple', 'black', 'white', 'cyan', 'red', 'green', 'pink'].includes(value) ? value : 'none';
       batch.push(stmt.bind(key, v));
       updatedCount++;
     }
