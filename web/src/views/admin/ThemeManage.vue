@@ -89,29 +89,31 @@
           <input type="range" min="8" max="40" step="1" v-model.number="form.card_gap" class="tm-range" />
           <p class="tm-hint">卡片之间横竖距离（默认 22px，比原来更疏朗）；调大更透气，调小更密集，保存后主页生效，手机自动收窄。</p>
           <label class="tm-label" style="margin-top:16px;">图标风格</label>
-          <div class="tm-icon-styles">
-            <button v-for="st in iconStyles" :key="st.value" type="button"
-              :class="['tm-icon-style-btn', { active: form.card_icon_style === st.value }]"
-              @click="form.card_icon_style = st.value">
-              <span :class="['tm-icon-style-demo', 'demo-' + st.value]">
-                <img src="/default-favicon.png" alt="" />
-              </span>
-              {{ st.label }}
-            </button>
+          <div class="tm-icon-style-group">
+            <div class="tm-icon-styles">
+              <button v-for="st in iconStyles" :key="st.value" type="button"
+                :class="['tm-icon-style-btn', { active: form.card_icon_style === st.value }]"
+                @click="form.card_icon_style = st.value">
+                <span :class="['tm-icon-style-demo', 'demo-' + st.value]">
+                  <img src="/default-favicon.png" :style="{ filter: iconFilter }" alt="" />
+                </span>
+                {{ st.label }}
+              </button>
+            </div>
+            <label class="tm-sub-label">调色（色块）</label>
+            <div class="tm-tint-swatches" @mouseleave="previewTint = null">
+              <button v-for="tc in iconTints" :key="tc.value" type="button"
+                :class="['tm-tint-btn', { active: form.icon_tint === tc.value, previewing: previewTint === tc.value }]"
+                @mouseenter="previewTint = tc.value" @focus="previewTint = tc.value" @blur="previewTint = null"
+                @touchstart.passive="previewTint = tc.value"
+                @click="form.icon_tint = tc.value">
+                <span class="tm-tint-dot" :style="{ background: tc.swatch }"></span>
+                <img src="/default-favicon.png" class="tm-tint-sample" :style="{ filter: tintFilter(tc.value) }" alt="" />
+                {{ tc.label }}
+              </button>
+            </div>
+            <p class="tm-hint">黄 / 橙 / 蓝 / 紫 / 黑 / 白 / 青等单色染色：悬停（手机轻触）色块，上面的图标风格和下方大预览都会先变色看效果，点选后保存主页生效；选「原色」恢复图标本来的颜色。下面的色相 / 饱和 / 光亮 / 对比滑杆还能在此基础上微调。</p>
           </div>
-          <label class="tm-label" style="margin-top:16px;">图标调色（色块）</label>
-          <div class="tm-tint-swatches" @mouseleave="previewTint = null">
-            <button v-for="tc in iconTints" :key="tc.value" type="button"
-              :class="['tm-tint-btn', { active: form.icon_tint === tc.value, previewing: previewTint === tc.value }]"
-              @mouseenter="previewTint = tc.value" @focus="previewTint = tc.value" @blur="previewTint = null"
-              @touchstart.passive="previewTint = tc.value"
-              @click="form.icon_tint = tc.value">
-              <span class="tm-tint-dot" :style="{ background: tc.swatch }"></span>
-              <img src="/default-favicon.png" class="tm-tint-sample" :style="{ filter: tintFilter(tc.value) }" alt="" />
-              {{ tc.label }}
-            </button>
-          </div>
-          <p class="tm-hint">黄 / 橙 / 蓝 / 紫 / 黑 / 白 / 青等单色染色：每个色块里就是染色后的示例图标，悬停（手机轻触）先在下方大预览里看效果，点选后保存主页生效；选「原色」恢复图标本来的颜色。下面的色相 / 饱和 / 光亮 / 对比滑杆还能在此基础上微调。</p>
           <label class="tm-label" style="margin-top:16px;">图标颜色（色相）：{{ form.icon_hue }}°</label>
           <input type="range" min="-180" max="180" step="1" v-model.number="form.icon_hue" class="tm-range" />
           <label class="tm-label" style="margin-top:16px;">图标饱和度：{{ form.icon_saturate }}%</label>
@@ -771,6 +773,20 @@ onMounted(loadSettings);
 .tm-preview-base { margin: 0 auto; }
 .tm-preview-base img { max-width: none; }
 
+/* 图标风格分组：风格按钮 + 调色色块收在同一框里 */
+.tm-icon-style-group {
+  border: 1px solid var(--admin-border, #e3e6ef);
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--admin-card-bg, rgba(255,255,255,.04));
+}
+.tm-sub-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--admin-text-secondary, #888);
+  margin: 16px 0 10px;
+}
 .tm-tint-swatches { display: flex; flex-wrap: wrap; gap: 10px; }
 .tm-tint-btn {
   display: flex; flex-direction: column; align-items: center; gap: 6px;
