@@ -37,7 +37,7 @@
               {{ th.label }}
             </button>
           </div>
-          <p class="tm-hint">夜间 / 绿色 / 军蓝会改变主页遮罩、卡片玻璃色和强调色，保存后主页生效。</p>
+          <p class="tm-hint">选主题色会改变主页遮罩、卡片玻璃色和强调色，保存后主页生效。</p>
         </div>
 
         <!-- 站点名称 -->
@@ -222,7 +222,13 @@ const siteThemes = [
   { value: 'default', label: '默认' },
   { value: 'night', label: '夜间' },
   { value: 'green', label: '绿色' },
-  { value: 'navy', label: '军蓝' }
+  { value: 'navy', label: '军蓝' },
+  { value: 'ocean', label: '深海' },
+  { value: 'sunset', label: '紫霞' },
+  { value: 'forest', label: '墨绿' },
+  { value: 'amber', label: '琥珀' },
+  { value: 'crimson', label: '绯红' },
+  { value: 'graphite', label: '石墨' }
 ];
 
 const cardColumnOptions = [3, 4, 5, 6, 7, 8];
@@ -651,6 +657,12 @@ onMounted(loadSettings);
 .swatch-night { background: linear-gradient(135deg, #0f172a, #4c1d95); }
 .swatch-green { background: linear-gradient(135deg, #065f46, #22c55e); }
 .swatch-navy { background: linear-gradient(135deg, #082f5f, #0ea5e9); }
+.swatch-ocean { background: linear-gradient(135deg, #083344, #14b8a6); }
+.swatch-sunset { background: linear-gradient(135deg, #581c87, #ec4899 60%, #f59e0b); }
+.swatch-forest { background: linear-gradient(135deg, #052e16, #22c55e); }
+.swatch-amber { background: linear-gradient(135deg, #451a03, #f59e0b); }
+.swatch-crimson { background: linear-gradient(135deg, #4c0519, #f43f5e); }
+.swatch-graphite { background: linear-gradient(135deg, #111827, #64748b); }
 .tm-icon-style-demo.demo-wide-glass, .tm-icon-style-demo.demo-wide-crystal,
 .tm-icon-style-demo.demo-wide-aurora, .tm-icon-style-demo.demo-wide-pill {
   width: 72px; height: 44px; border-radius: 16px; transform: none;

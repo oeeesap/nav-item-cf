@@ -150,7 +150,7 @@ function applySizeSettings(s) {
   if (cw) cardWidth.value = Math.min(115, Math.max(70, cw));
   const cg = parseInt(s?.card_gap, 10);
   if (cg) cardGap.value = Math.min(40, Math.max(8, cg));
-  if (['default', 'night', 'green', 'navy'].includes(s?.site_theme)) {
+  if (['default', 'night', 'green', 'navy', 'ocean', 'sunset', 'forest', 'amber', 'crimson', 'graphite'].includes(s?.site_theme)) {
     siteTheme.value = s.site_theme;
   }
 }
@@ -824,7 +824,7 @@ function handleLogoError(event) {
   }
 }
 
-/* 主题色（后台主题管理可选）：夜间 / 绿色 / 军蓝，默认不改变原样 */
+/* 主题色（后台主题管理可选）：夜间/绿色/军蓝/深海/紫霞/墨绿/琥珀/绯红/石墨，默认不改变原样 */
 .home-container.theme-night {
   --theme-accent: #a78bfa; --theme-accent-strong: #7c3aed;
   --theme-overlay: linear-gradient(180deg, rgba(2,6,23,.72), rgba(10,8,35,.62));
@@ -843,4 +843,41 @@ function handleLogoError(event) {
   --theme-card-bg: rgba(10,42,88,.4); --theme-card-hover: rgba(14,80,150,.45);
   --theme-card-border: rgba(56,189,248,.45); --theme-glow: rgba(56,189,248,.6);
 }
-</style> 
+
+.home-container.theme-ocean {
+  --theme-accent: #2dd4bf; --theme-accent-strong: #0f766e;
+  --theme-overlay: linear-gradient(180deg, rgba(4,47,56,.6), rgba(8,74,90,.45));
+  --theme-card-bg: rgba(6,60,72,.38); --theme-card-hover: rgba(13,110,125,.42);
+  --theme-card-border: rgba(45,212,191,.42); --theme-glow: rgba(45,212,191,.55);
+}
+.home-container.theme-sunset {
+  --theme-accent: #f0abfc; --theme-accent-strong: #a21caf;
+  --theme-overlay: linear-gradient(180deg, rgba(49,10,64,.62), rgba(88,28,80,.45));
+  --theme-card-bg: rgba(74,20,90,.36); --theme-card-hover: rgba(140,40,120,.42);
+  --theme-card-border: rgba(240,171,252,.4); --theme-glow: rgba(232,121,249,.55);
+}
+.home-container.theme-forest {
+  --theme-accent: #86efac; --theme-accent-strong: #166534;
+  --theme-overlay: linear-gradient(180deg, rgba(5,32,20,.68), rgba(10,52,32,.52));
+  --theme-card-bg: rgba(8,46,30,.42); --theme-card-hover: rgba(16,84,52,.45);
+  --theme-card-border: rgba(134,239,172,.36); --theme-glow: rgba(74,222,128,.5);
+}
+.home-container.theme-amber {
+  --theme-accent: #fbbf24; --theme-accent-strong: #b45309;
+  --theme-overlay: linear-gradient(180deg, rgba(46,26,4,.62), rgba(74,42,8,.46));
+  --theme-card-bg: rgba(74,44,10,.36); --theme-card-hover: rgba(146,84,14,.42);
+  --theme-card-border: rgba(251,191,36,.42); --theme-glow: rgba(245,158,11,.55);
+}
+.home-container.theme-crimson {
+  --theme-accent: #fda4af; --theme-accent-strong: #be123c;
+  --theme-overlay: linear-gradient(180deg, rgba(50,6,20,.64), rgba(80,12,32,.48));
+  --theme-card-bg: rgba(82,14,36,.38); --theme-card-hover: rgba(150,24,60,.44);
+  --theme-card-border: rgba(253,164,175,.4); --theme-glow: rgba(244,63,94,.55);
+}
+.home-container.theme-graphite {
+  --theme-accent: #cbd5e1; --theme-accent-strong: #475569;
+  --theme-overlay: linear-gradient(180deg, rgba(15,20,28,.7), rgba(30,38,50,.55));
+  --theme-card-bg: rgba(30,40,54,.45); --theme-card-hover: rgba(55,70,90,.5);
+  --theme-card-border: rgba(203,213,225,.34); --theme-glow: rgba(148,163,184,.5);
+}
+</style>
