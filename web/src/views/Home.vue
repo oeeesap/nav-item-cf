@@ -52,7 +52,7 @@
       </a>
     </div>
     
-    <CardGrid :cards="filteredCards" :font-size="cardFontSize" :icon-size="cardIconSize" :icon-style="cardIconStyle" :layout="cardLayout" :columns="cardColumns" :card-width="cardWidth" :card-gap="cardGap"/>
+    <CardGrid :cards="filteredCards" :font-size="cardFontSize" :icon-size="cardIconSize" :icon-style="cardIconStyle" :layout="cardLayout" :columns="cardColumns" :card-width="cardWidth" :card-gap="cardGap" :card-height="cardHeight"/>
     
     <footer class="footer">
       <div class="footer-content">
@@ -132,6 +132,7 @@ const cardLayout = ref('wide');
 const cardColumns = ref(5);
 const cardWidth = ref(100);
 const cardGap = ref(22);
+const cardHeight = ref(52);
 const siteTheme = ref('default');
 function applySizeSettings(s) {
   const f = parseInt(s?.card_font_size, 10);
@@ -150,6 +151,8 @@ function applySizeSettings(s) {
   if (cw) cardWidth.value = Math.min(115, Math.max(70, cw));
   const cg = parseInt(s?.card_gap, 10);
   if (cg) cardGap.value = Math.min(40, Math.max(8, cg));
+  const ch = parseInt(s?.card_height, 10);
+  if (ch) cardHeight.value = Math.min(80, Math.max(36, ch));
   if (['default', 'night', 'green', 'navy', 'ocean', 'sunset', 'forest', 'amber', 'crimson', 'graphite'].includes(s?.site_theme)) {
     siteTheme.value = s.site_theme;
   }

@@ -30,7 +30,9 @@ const props = defineProps({
   // 后台可调横向卡片长度（整体宽度百分比 70-115，默认 100）；高度已压细
   cardWidth: { type: Number, default: 100 },
   // 后台可调卡片间距（px 8-40，默认 22，比原来 10/14 更疏朗）
-  cardGap: { type: Number, default: 22 }
+  cardGap: { type: Number, default: 22 },
+  // 后台可调横向卡片细宽/高度（px 36-80，默认 52 与原来一致）
+  cardHeight: { type: Number, default: 52 }
 });
 
 const normalizedColumns = computed(() => Math.min(8, Math.max(3, parseInt(props.columns, 10) || 5)));
@@ -39,7 +41,8 @@ const sizeStyle = computed(() => ({
   '--card-font-size': `${Math.min(24, Math.max(12, props.fontSize || 16))}px`,
   '--card-icon-size': `${Math.min(72, Math.max(20, props.iconSize || 32))}px`,
   '--card-width': Math.min(115, Math.max(70, parseInt(props.cardWidth, 10) || 100)),
-  '--card-gap': `${Math.min(40, Math.max(8, parseInt(props.cardGap, 10) || 22))}px`
+  '--card-gap': `${Math.min(40, Math.max(8, parseInt(props.cardGap, 10) || 22))}px`,
+  '--card-height': `${Math.min(80, Math.max(36, parseInt(props.cardHeight, 10) || 52))}px`
 }));
 
 // 动画状态
@@ -534,7 +537,9 @@ function truncate(str) {
   align-items: center;
   justify-content: flex-start;
   gap: 10px;
-  /* 高度压细：上下内边距 12px -> 7px */
+  /* 细宽/高度后台可调（默认 52px 与原来一致），上下内边距随之增减 */
+  min-height: var(--card-height, 52px);
+  box-sizing: border-box;
   padding: 7px 14px;
 }
 .layout-wide .icon-base {
