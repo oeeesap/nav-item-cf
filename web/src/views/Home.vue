@@ -124,7 +124,7 @@ const leftAds = ref([]);
 const rightAds = ref([]);
 const showFriendLinks = ref(false);
 const friendLinks = ref([]);
-const bgUrl = ref('');
+const bgUrl = ref('/background-8k');
 const cardFontSize = ref(16);
 const cardIconSize = ref(40);
 function applySizeSettings(s) {
@@ -144,7 +144,7 @@ try {
     if (mobile && s.bg_mobile_value) {
       bgUrl.value = s.bg_mobile_value;
     } else if (s.bg_desktop_value) {
-      bgUrl.value = s.bg_desktop_value;
+      bgUrl.value = s.bg_desktop_value === 'https://main.ssss.nyc.mn/background.webp' ? '/background-8k' : s.bg_desktop_value;
     }
   }
 } catch (_e) {}
@@ -228,7 +228,7 @@ onMounted(async () => {
       if (isMobile() && s.bg_mobile_value) {
         bgUrl.value = s.bg_mobile_value;
       } else if (s.bg_desktop_value) {
-        bgUrl.value = s.bg_desktop_value;
+        bgUrl.value = s.bg_desktop_value === 'https://main.ssss.nyc.mn/background.webp' ? '/background-8k' : s.bg_desktop_value;
       }
       // 动态站点名称
       if (s.site_name) {
