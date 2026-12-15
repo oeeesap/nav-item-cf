@@ -79,6 +79,9 @@
             </button>
           </div>
           <p class="tm-hint">桌面端每排显示的卡片数（默认 5 列）；窗口较窄时逐级减少，手机自动减少。</p>
+          <label class="tm-label" style="margin-top:16px;">横向卡片长度：{{ form.card_width }}%</label>
+          <input type="range" min="70" max="115" step="1" v-model.number="form.card_width" class="tm-range" />
+          <p class="tm-hint">横向长条已压细高度；长度可拉长到 115% 或缩短到 70%（默认 100%），保存后主页生效，手机自动满宽。</p>
           <label class="tm-label" style="margin-top:16px;">图标风格</label>
           <div class="tm-icon-styles">
             <button v-for="st in iconStyles" :key="st.value" type="button"
@@ -91,10 +94,11 @@
             </button>
           </div>
           <div class="tm-size-preview">
-            <div :class="['tm-preview-card', { 'tm-preview-wide': form.card_layout === 'wide' }]">
+            <div :class="['tm-preview-card', { 'tm-preview-wide': form.card_layout === 'wide' }]"
+              :style="form.card_layout === 'wide' ? { width: Math.round(260 * form.card_width / 100) + 'px', maxWidth: '100%' } : {}">
               <span :class="['tm-icon-style-demo', 'demo-' + form.card_icon_style, 'tm-preview-base']"
                 :style="form.card_layout === 'wide'
-                  ? { width: (form.card_icon_size + 12) + 'px', height: (form.card_icon_size + 12) + 'px', borderRadius: '14px' }
+                  ? { width: (form.card_icon_size + 6) + 'px', height: (form.card_icon_size + 6) + 'px', borderRadius: '12px' }
                   : form.card_icon_style.startsWith('wide-')
                   ? { width: (form.card_icon_size + 38) + 'px', height: (form.card_icon_size + 12) + 'px' }
                   : { width: (form.card_icon_size + 18) + 'px', height: (form.card_icon_size + 18) + 'px' }">
@@ -206,6 +210,7 @@ const form = ref({
   card_icon_style: 'tech',
   card_layout: 'wide',
   card_columns: 5,
+  card_width: 100,
   site_theme: 'default'
 });
 
@@ -265,12 +270,13 @@ const loadSettings = async () => {
     if (data.code === 200 && data.data) {
       Object.keys(form.value).forEach(key => {
         if (data.data[key] !== undefined) {
-          form.value[key] = (key === 'card_font_size' || key === 'card_icon_size' || key === 'card_columns')
+          form.value[key] = (key === 'card_font_size' || key === 'card_icon_size' || key === 'card_columns' || key === 'card_width')
             ? (parseInt(data.data[key], 10) || form.value[key])
             : data.data[key];
         }
       });
       form.value.card_columns = Math.min(8, Math.max(3, parseInt(form.value.card_columns, 10) || 5));
+      form.value.card_width = Math.min(115, Math.max(70, parseInt(form.value.card_width, 10) || 100));
     }
   } catch (error) {
     console.error('Failed to load settings:', error);
@@ -674,8 +680,8 @@ onMounted(loadSettings);
 .tm-layout-demo i { font-style: normal; font-size: 13px; white-space: nowrap; }
 .tm-layout-demo.demo-layout-grid { flex-direction: column; gap: 5px; padding: 10px 16px 8px; }
 .tm-preview-card.tm-preview-wide {
-  flex-direction: row; justify-content: flex-start; gap: 12px;
-  min-width: 220px; padding: 12px 16px; border-radius: 14px; text-align: left;
+  flex-direction: row; justify-content: flex-start; gap: 10px;
+  min-width: 180px; padding: 7px 14px; border-radius: 12px; text-align: left; box-sizing: border-box;
   background: linear-gradient(120deg, rgba(37,102,216,.28), rgba(56,189,248,.14));
   border: 1px solid rgba(125,211,252,.5);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 10px 22px rgba(2,20,55,.25);

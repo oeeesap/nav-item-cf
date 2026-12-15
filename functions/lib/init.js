@@ -177,7 +177,8 @@ const SEED_SETTINGS = `INSERT INTO site_settings (key, value) VALUES
   ('card_icon_style', 'tech'),
   ('site_theme', 'default'),
   ('card_layout', 'wide'),
-  ('card_columns', '5')`;
+  ('card_columns', '5'),
+  ('card_width', '100')`;
 
 const SEED = [
   SEED_MENUS,
