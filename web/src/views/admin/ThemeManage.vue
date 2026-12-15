@@ -78,7 +78,7 @@
               {{ n }} 列
             </button>
           </div>
-          <p class="tm-hint">桌面端每排显示的卡片数（默认 5 列）；平板最多 4 列、手机自动减少。</p>
+          <p class="tm-hint">桌面端每排显示的卡片数（默认 5 列）；窗口较窄时逐级减少，手机自动减少。</p>
           <label class="tm-label" style="margin-top:16px;">图标风格</label>
           <div class="tm-icon-styles">
             <button v-for="st in iconStyles" :key="st.value" type="button"

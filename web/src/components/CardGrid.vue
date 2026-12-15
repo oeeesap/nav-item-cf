@@ -142,8 +142,9 @@ function getCardStyle(index) {
 function currentCols() {
   const w = window.innerWidth;
   if (w <= 640) return props.layout === 'wide' ? 2 : 3;
-  if (w <= 900) return Math.min(normalizedColumns.value, 3);
-  if (w <= 1200) return Math.min(normalizedColumns.value, 4);
+  if (w <= 800) return Math.min(normalizedColumns.value, 4);
+  if (w <= 950) return Math.min(normalizedColumns.value, 5);
+  if (w <= 1100) return Math.min(normalizedColumns.value, 6);
   return normalizedColumns.value;
 }
 
@@ -243,13 +244,27 @@ function truncate(str) {
 .container.cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .container.cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .container.cols-8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-@media (max-width: 1200px) {
+/* 分级收窄：所选列数在常见桌面宽度（缩放/未最大化约 1024px）也要生效，
+   只在窗口实在太窄时才逐级减少，避免设了 5 列却被断点压成 4 列 */
+@media (max-width: 1100px) {
+  .container.cols-7, .container.cols-8 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (max-width: 950px) {
+  .container.cols-6, .container.cols-7, .container.cols-8 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (max-width: 800px) {
   .container.cols-5, .container.cols-6, .container.cols-7, .container.cols-8 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-@media (max-width: 900px) {
-  .container.cols-4, .container.cols-5, .container.cols-6, .container.cols-7, .container.cols-8 {
+@media (max-width: 640px) {
+  .container:not(.layout-wide).cols-4, .container:not(.layout-wide).cols-5,
+  .container:not(.layout-wide).cols-6, .container:not(.layout-wide).cols-7,
+  .container:not(.layout-wide).cols-8 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
