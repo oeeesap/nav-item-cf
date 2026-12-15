@@ -346,14 +346,18 @@ app.put('/settings', auth, async (c) => {
     'site_name', 'admin_theme',
     'bg_desktop_type', 'bg_desktop_value',
     'bg_mobile_type', 'bg_mobile_value',
-    'favicon_type', 'favicon_url'
+    'favicon_type', 'favicon_url',
+    'card_font_size', 'card_icon_size'
   ];
   let updatedCount = 0;
   const stmt = c.env.DB.prepare('INSERT OR REPLACE INTO site_settings (key, value) VALUES (?, ?)');
   const batch = [];
   for (const [key, value] of Object.entries(settings)) {
     if (allowedKeys.includes(key)) {
-      batch.push(stmt.bind(key, String(value)));
+      let v = String(value);
+      if (key === 'card_font_size') v = String(Math.min(24, Math.max(12, parseInt(value, 10) || 16)));
+      if (key === 'card_icon_size') v = String(Math.min(72, Math.max(24, parseInt(value, 10) || 40)));
+      batch.push(stmt.bind(key, v));
       updatedCount++;
     }
   }

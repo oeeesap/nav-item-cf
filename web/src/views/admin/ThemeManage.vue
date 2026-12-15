@@ -33,6 +33,22 @@
           <p class="tm-hint">同时应用到浏览器标签页标题和主页展示</p>
         </div>
 
+
+        <!-- 卡片字体 / 图标大小 -->
+        <div class="tm-section">
+          <label class="tm-label">卡片字体大小：{{ form.card_font_size }}px</label>
+          <input type="range" min="12" max="24" step="1" v-model.number="form.card_font_size" class="tm-range" />
+          <label class="tm-label" style="margin-top:16px;">卡片图标大小：{{ form.card_icon_size }}px</label>
+          <input type="range" min="24" max="72" step="2" v-model.number="form.card_icon_size" class="tm-range" />
+          <p class="tm-hint">图标优先取高清大图（apple-touch-icon / 128px），调大也清晰。保存后主页生效。</p>
+          <div class="tm-size-preview">
+            <div class="tm-preview-card">
+              <img src="/default-favicon.png" :style="{ width: form.card_icon_size + 'px', height: form.card_icon_size + 'px' }" alt="" />
+              <span :style="{ fontSize: form.card_font_size + 'px' }">示例站点</span>
+            </div>
+          </div>
+        </div>
+
         <!-- 自定义 Favicon -->
         <div class="tm-section">
           <label class="tm-label">自定义 Favicon</label>
@@ -128,7 +144,9 @@ const form = ref({
   bg_mobile_type: 'url',
   bg_mobile_value: '',
   favicon_type: 'url',
-  favicon_url: ''
+  favicon_url: '',
+  card_font_size: 16,
+  card_icon_size: 40
 });
 
 const saving = ref(false);
@@ -153,7 +171,9 @@ const loadSettings = async () => {
     if (data.code === 200 && data.data) {
       Object.keys(form.value).forEach(key => {
         if (data.data[key] !== undefined) {
-          form.value[key] = data.data[key];
+          form.value[key] = (key === 'card_font_size' || key === 'card_icon_size')
+            ? (parseInt(data.data[key], 10) || form.value[key])
+            : data.data[key];
         }
       });
     }
@@ -414,6 +434,14 @@ onMounted(loadSettings);
   max-height: 350px;
   object-fit: cover;
 }
+.tm-range { width: 100%; accent-color: #2566d8; height: 28px; cursor: pointer; }
+.tm-size-preview { margin-top: 14px; display: flex; }
+.tm-preview-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-width: 110px; padding: 14px 10px; border-radius: 15px;
+  background: rgba(37,102,216,0.12); color: var(--admin-text, #222); font-weight: 500;
+}
+.tm-preview-card img { object-fit: contain; border-radius: 22%; }
 .tm-actions {
   display: flex;
   align-items: center;

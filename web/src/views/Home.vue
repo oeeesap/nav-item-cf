@@ -52,7 +52,7 @@
       </a>
     </div>
     
-    <CardGrid :cards="filteredCards"/>
+    <CardGrid :cards="filteredCards" :font-size="cardFontSize" :icon-size="cardIconSize"/>
     
     <footer class="footer">
       <div class="footer-content">
@@ -125,12 +125,21 @@ const rightAds = ref([]);
 const showFriendLinks = ref(false);
 const friendLinks = ref([]);
 const bgUrl = ref('');
+const cardFontSize = ref(16);
+const cardIconSize = ref(40);
+function applySizeSettings(s) {
+  const f = parseInt(s?.card_font_size, 10);
+  const i = parseInt(s?.card_icon_size, 10);
+  if (f) cardFontSize.value = Math.min(24, Math.max(12, f));
+  if (i) cardIconSize.value = Math.min(72, Math.max(24, i));
+}
 
 // NOTE: 同步从 localStorage 读取缓存的背景图，避免页面加载时闪烁默认壁纸
 try {
   const cached = localStorage.getItem('siteSettings');
   if (cached) {
     const s = JSON.parse(cached);
+    applySizeSettings(s);
     const mobile = window.innerWidth <= 768;
     if (mobile && s.bg_mobile_value) {
       bgUrl.value = s.bg_mobile_value;
@@ -214,6 +223,7 @@ onMounted(async () => {
       const s = settingsData.data;
       // 缓存到 localStorage 供下次加载时同步读取
       localStorage.setItem('siteSettings', JSON.stringify(s));
+      applySizeSettings(s);
       // 动态背景图：移动端优先使用移动端图，无则回退桌面端
       if (isMobile() && s.bg_mobile_value) {
         bgUrl.value = s.bg_mobile_value;

@@ -174,4 +174,6 @@ INSERT INTO site_settings (key, value) VALUES
   ('bg_desktop_value', 'https://main.ssss.nyc.mn/background.webp'),
   ('bg_mobile_type', 'url'),
   ('bg_mobile_value', ''),
-  ('favicon_url', 'https://img.icons8.com/lollipop/100/navigation.png');
+  ('favicon_url', 'https://img.icons8.com/lollipop/240/navigation.png'),
+  ('card_font_size', '16'),
+  ('card_icon_size', '40');

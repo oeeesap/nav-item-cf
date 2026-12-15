@@ -1,10 +1,10 @@
 <template>
-  <div class="container card-grid" :class="animationClass">
+  <div class="container card-grid" :class="animationClass" :style="sizeStyle">
     <div v-for="(card, index) in cards" :key="card.id" 
          class="link-item" 
          :style="getCardStyle(index)">
       <a :href="card.url" target="_blank" :title="getTooltip(card)">
-        <img class="link-icon" :src="getLogo(card)" alt="" @error="onImgError($event, card)" loading="lazy">
+        <img class="link-icon" :src="getLogo(card)" alt="" @error="onImgError($event, card)" loading="lazy" decoding="async" referrerpolicy="no-referrer">
         <span class="link-text">{{ truncate(card.title) }}</span>
       </a>
     </div>
@@ -12,9 +12,19 @@
 </template>
 
 <script setup>
-import { ref, watch, nextTick } from 'vue';
+import { ref, watch, nextTick, computed } from 'vue';
 
-const props = defineProps({ cards: Array });
+const props = defineProps({
+  cards: Array,
+  // 后台「主题管理」可调：卡片字体大小 / 图标大小（px）
+  fontSize: { type: Number, default: 16 },
+  iconSize: { type: Number, default: 40 }
+});
+
+const sizeStyle = computed(() => ({
+  '--card-font-size': `${Math.min(24, Math.max(12, props.fontSize || 16))}px`,
+  '--card-icon-size': `${Math.min(72, Math.max(24, props.iconSize || 40))}px`
+}));
 
 // 动画状态
 const animationClass = ref('');
@@ -119,20 +129,51 @@ function getCardStyle(index) {
   return {};
 }
 
-function getLogo(card) {
-  if (card.custom_logo_path) return 'http://localhost:3000/uploads/' + card.custom_logo_path;
-  if (card.logo_url) return card.logo_url;
-  // 默认 favicon
+// 高清图标：优先取大尺寸源，失败时按候选链逐级降级，最后用默认图
+function upgradeLogoUrl(url) {
+  if (!url) return url;
+  // icons8 的尺寸段 /96/ /100/ /128/ 等升到 240
+  url = url.replace(/(img\.icons8\.com\/[^/]+\/)\d+(\/)/, '$1240$2');
+  // 32x32 小图尝试 180x180（不存在时自动降级回原图）
+  url = url.replace(/32x32/g, '180x180');
+  return url;
+}
+
+function logoCandidates(card) {
+  const list = [];
+  const push = (u) => { if (u && !list.includes(u)) list.push(u); };
+  if (card.custom_logo_path) {
+    push('/uploads/' + String(card.custom_logo_path).replace(/^\/+/, ''));
+  }
+  if (card.logo_url) {
+    push(upgradeLogoUrl(card.logo_url));
+    push(card.logo_url);
+  }
   try {
     const url = new URL(card.url);
-    return url.origin + '/favicon.ico';
-  } catch {
-    return '/default-favicon.png';
-  }
+    // apple-touch-icon 通常 180x180，最清晰
+    push(url.origin + '/apple-touch-icon.png');
+    // Google favicon 服务可指定 128px 高清
+    push(`https://www.google.com/s2/favicons?domain=${url.hostname}&sz=128`);
+    push(url.origin + '/favicon.ico');
+  } catch {}
+  push('/default-favicon.png');
+  return list;
+}
+
+function getLogo(card) {
+  return logoCandidates(card)[0];
 }
 
 function onImgError(e, card) {
-  e.target.src = '/default-favicon.png';
+  const list = logoCandidates(card);
+  const idx = list.indexOf(e.target.src);
+  const next = list[idx + 1];
+  if (next && e.target.src !== next) {
+    e.target.src = next;
+  } else if (!e.target.src.endsWith('/default-favicon.png')) {
+    e.target.src = '/default-favicon.png';
+  }
 }
 
 function getTooltip(card) {
@@ -181,8 +222,7 @@ function truncate(str) {
   transition: all 0.2s;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   text-align: center;
-  min-height: 85px;
-  height: 85px;
+  min-height: calc(var(--card-icon-size, 40px) + var(--card-font-size, 16px) * 2.6 + 18px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -204,19 +244,21 @@ function truncate(str) {
   justify-content: center;
   width: 100%;
   height: 100%;
-  padding: 0;
+  padding: 10px 4px;
   box-sizing: border-box;
 }
 .link-icon {
-  width: 25px;
-  height: 25px;
-  margin: 4px auto;
+  width: var(--card-icon-size, 40px);
+  height: var(--card-icon-size, 40px);
+  margin: 4px auto 6px;
   object-fit: contain;
+  border-radius: 22%;
+  image-rendering: auto;
 }
 .link-text {
   padding-right: 4px;
   padding-left: 4px;
-  font-size: 14px;
+  font-size: var(--card-font-size, 16px);
   text-align: center;
   word-break: break-all;
   max-width: 100%;
@@ -226,7 +268,7 @@ function truncate(str) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: normal;
-  line-height: 1;
+  line-height: 1.25;
   min-height: 1.5em;
 }
 
