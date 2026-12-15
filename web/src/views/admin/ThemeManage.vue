@@ -240,7 +240,7 @@ const form = ref({
 
 const siteThemes = [
   { value: 'default', label: '默认' },
-  { value: 'night', label: '夜间' },
+  { value: 'night', label: '夜间模式' },
   { value: 'green', label: '绿色' },
   { value: 'navy', label: '军蓝' },
   { value: 'ocean', label: '深海' },
