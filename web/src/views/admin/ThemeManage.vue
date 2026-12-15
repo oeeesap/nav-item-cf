@@ -233,7 +233,13 @@ const iconStyles = [
   { value: 'wide-glass', label: '横向玻璃' },
   { value: 'wide-crystal', label: '横向水晶' },
   { value: 'wide-aurora', label: '横向极光' },
-  { value: 'wide-pill', label: '横向胶囊' }
+  { value: 'wide-pill', label: '横向胶囊' },
+  { value: 'soft', label: '柔和' },
+  { value: 'cream', label: '奶油' },
+  { value: 'minimal', label: '极简' },
+  { value: 'wood', label: '木纹' },
+  { value: 'paper', label: '纸感' },
+  { value: 'clay', label: '陶土' }
 ];
 
 const saving = ref(false);
@@ -606,6 +612,16 @@ onMounted(loadSettings);
 .tm-icon-style-demo.demo-square { border-radius: 14%; background: linear-gradient(160deg, rgba(30,58,110,.85), rgba(10,25,55,.85)); transform: none; }
 .tm-icon-style-demo.demo-neon { background: rgba(5,10,30,.85); border-color: rgba(34,211,238,.9); box-shadow: 0 0 14px rgba(34,211,238,.8), 0 0 28px rgba(217,70,239,.4), inset 0 0 16px rgba(34,211,238,.3); transform: none; }
 .tm-icon-style-demo.demo-plain { background: transparent; border-color: transparent; box-shadow: none; transform: none; }
+
+/* 非科技感图标预览：柔和 / 奶油 / 极简 / 木纹 / 纸感 / 陶土 */
+.tm-icon-style-demo.demo-soft, .tm-icon-style-demo.demo-cream, .tm-icon-style-demo.demo-minimal,
+.tm-icon-style-demo.demo-wood, .tm-icon-style-demo.demo-paper, .tm-icon-style-demo.demo-clay { transform: none; }
+.tm-icon-style-demo.demo-soft { border-radius: 34%; border-color: rgba(255,255,255,.75); background: linear-gradient(145deg, #fdf2f8, #dbeafe 58%, #dcfce7); box-shadow: inset 0 1px 0 #fff, 0 8px 18px rgba(100,116,139,.28); }
+.tm-icon-style-demo.demo-cream { border-radius: 30%; border-color: #f3e2c7; background: linear-gradient(150deg, #fffaf0, #fdeeda 55%, #f7dfba); box-shadow: inset 0 1px 0 #fff, inset 0 -6px 12px rgba(217,164,65,.18), 0 8px 16px rgba(146,104,52,.28); }
+.tm-icon-style-demo.demo-minimal { border-radius: 24%; border-color: rgba(226,232,240,.9); background: #f8fafc; box-shadow: 0 4px 12px rgba(15,23,42,.18); }
+.tm-icon-style-demo.demo-wood { border-radius: 26%; border-color: rgba(120,72,40,.65); background: repeating-linear-gradient(93deg, #b07a4a 0 5px, #9c6639 5px 7px, #c08a55 7px 13px, #a06a3c 13px 15px); box-shadow: inset 0 1px 0 rgba(255,235,205,.55), inset 0 -8px 14px rgba(80,45,20,.35), 0 8px 16px rgba(80,45,20,.35); }
+.tm-icon-style-demo.demo-paper { border-radius: 18%; border-color: #e7e0cf; background: linear-gradient(160deg, #fffdf6, #f5efdd); box-shadow: inset 0 0 0 1px rgba(180,160,110,.18), 0 5px 12px rgba(100,85,50,.25); }
+.tm-icon-style-demo.demo-clay { border-radius: 36%; border-color: rgba(255,220,200,.7); background: linear-gradient(150deg, #e8a07d, #cf7350 58%, #b85c3e); box-shadow: inset 0 2px 3px rgba(255,235,220,.65), inset 0 -8px 14px rgba(120,50,25,.32), 0 8px 16px rgba(120,55,30,.35); }
 .tm-preview-base { margin: 0 auto; }
 .tm-preview-base img { max-width: none; }
 
