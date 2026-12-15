@@ -61,6 +61,150 @@ function getShanghaiTime() {
   return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`;
 }
 
+
+// ==================== Logo 兜底（D1 / KV） ====================
+// 前端顺序：官方 logo -> apple-touch-icon -> Google favicon -> favicon.ico
+//            -> 后台上传的备用 logo(custom_logo_path) -> 本接口 -> 默认图。
+// 本接口先读 KV（绑定 LOGO_KV 或 KV 时），再读 D1 logo_cache；
+// 都没有时服务端再抓一次官方 logo，存入 KV + D1 后返回，之后官方挂了也能显示。
+const LOGO_MAX_BYTES = 512 * 1024;
+
+function logoKv(env) {
+  return env.LOGO_KV || env.KV || env.LOGOS || null;
+}
+
+function hostOf(url) {
+  try { return new URL(url).hostname.toLowerCase(); } catch { return ''; }
+}
+
+function isPrivateHost(host) {
+  return !host || host === 'localhost' || host.endsWith('.local') ||
+    /^(127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(host) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host) || host === '::1';
+}
+
+function bytesToBase64(bytes) {
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+function base64ToBytes(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+async function getStoredLogo(env, host) {
+  const kv = logoKv(env);
+  if (kv) {
+    try {
+      const raw = await kv.get('logo:' + host);
+      if (raw) {
+        const v = JSON.parse(raw);
+        if (v && v.data) return { ...v, from: 'kv' };
+      }
+    } catch (e) {}
+  }
+  try {
+    const row = await env.DB.prepare(
+      'SELECT content_type, data, source_url FROM logo_cache WHERE host = ?'
+    ).bind(host).first();
+    if (row && row.data) {
+      return { contentType: row.content_type, data: row.data, sourceUrl: row.source_url, from: 'd1' };
+    }
+  } catch (e) {}
+  return null;
+}
+
+async function putStoredLogo(env, host, logo) {
+  const value = {
+    contentType: logo.contentType || 'image/png',
+    data: logo.data,
+    sourceUrl: logo.sourceUrl || '',
+    updatedAt: new Date().toISOString(),
+  };
+  const kv = logoKv(env);
+  if (kv) {
+    try { await kv.put('logo:' + host, JSON.stringify(value)); } catch (e) {}
+  }
+  try {
+    await env.DB.prepare(
+      `INSERT INTO logo_cache (host, content_type, data, source_url, updated_at)
+       VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(host) DO UPDATE SET content_type=excluded.content_type,
+         data=excluded.data, source_url=excluded.source_url, updated_at=excluded.updated_at`
+    ).bind(host, value.contentType, value.data, value.sourceUrl, value.updatedAt).run();
+  } catch (e) {}
+  return value;
+}
+
+function officialLogoCandidates(card) {
+  const list = [];
+  const push = (u) => { if (u && !list.includes(u)) list.push(u); };
+  if (card.logo_url) push(card.logo_url);
+  try {
+    const url = new URL(card.url);
+    push(url.origin + '/apple-touch-icon.png');
+    push(url.origin + '/favicon.ico');
+    push(`https://www.google.com/s2/favicons?domain=${url.hostname}&sz=128`);
+  } catch (e) {}
+  return list;
+}
+
+async function fetchLogoImage(url) {
+  let target;
+  try { target = new URL(url); } catch { return null; }
+  if (!/^https?:$/.test(target.protocol) || isPrivateHost(target.hostname)) return null;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 5000);
+  try {
+    const res = await fetch(target.toString(), {
+      redirect: 'follow',
+      signal: ctrl.signal,
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; NavItemLogo/1.0)' },
+    });
+    if (!res.ok) return null;
+    const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    const looksImage = type.startsWith('image/') ||
+      ((type === 'application/octet-stream' || type === '') && /\.(png|jpe?g|gif|webp|ico|svg)(\?|$)/i.test(target.pathname));
+    if (!looksImage) return null;
+    const buf = new Uint8Array(await res.arrayBuffer());
+    if (!buf.length || buf.length > LOGO_MAX_BYTES) return null;
+    return {
+      contentType: type.startsWith('image/') ? type : 'image/x-icon',
+      data: bytesToBase64(buf),
+      sourceUrl: target.toString(),
+    };
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// 把卡片的官方 logo 抓一份存进 KV + D1（已有则不重复抓）
+async function cacheCardLogo(env, card) {
+  const host = hostOf(card && card.url);
+  if (!host || isPrivateHost(host)) return null;
+  const existing = await getStoredLogo(env, host);
+  if (existing) return existing;
+  for (const candidate of officialLogoCandidates(card)) {
+    const logo = await fetchLogoImage(candidate);
+    if (logo) return { ...(await putStoredLogo(env, host, logo)), from: 'cache' };
+  }
+  return null;
+}
+
+function cacheCardLogoInBackground(c, card) {
+  const task = cacheCardLogo(c.env, card).catch(() => null);
+  try { c.executionCtx.waitUntil(task); } catch (e) {}
+}
+
 // ==================== 登录 ====================
 app.post('/login', async (c) => {
   const { username, password } = await c.req.json().catch(() => ({}));
@@ -165,10 +309,13 @@ app.get('/cards/:menuId', async (c) => {
       .bind(c.req.param('menuId')).all()).results;
   }
   rows.forEach(card => {
-    if (!card.custom_logo_path) {
-      card.display_logo = card.logo_url || (card.url.replace(/\/+$/, '') + '/favicon.ico');
-    } else {
-      card.display_logo = '/uploads/' + card.custom_logo_path;
+    card.display_logo = card.logo_url || (card.url.replace(/\/+$/, '') + '/favicon.ico');
+    // 官方 logo 加载失败时前端改用这个：KV / D1 里存的 logo
+    card.fallback_logo = '/api/logo-fallback/' + card.id;
+    if (card.custom_logo_path) {
+      card.custom_logo_url = /^(https?:|data:|blob:)/.test(card.custom_logo_path)
+        ? card.custom_logo_path
+        : '/uploads/' + String(card.custom_logo_path).replace(/^\/+/, '');
     }
   });
   return c.json(rows);
@@ -179,6 +326,7 @@ app.post('/cards', auth, async (c) => {
   const r = await c.env.DB.prepare(
     'INSERT INTO cards (menu_id, sub_menu_id, title, url, logo_url, custom_logo_path, desc, "order") VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
   ).bind(menu_id ?? null, sub_menu_id || null, title, url, logo_url ?? null, custom_logo_path ?? null, desc ?? null, order || 0).run();
+  cacheCardLogoInBackground(c, { url, logo_url });
   return c.json({ id: r.meta.last_row_id });
 });
 
@@ -187,6 +335,7 @@ app.put('/cards/:id', auth, async (c) => {
   const r = await c.env.DB.prepare(
     'UPDATE cards SET menu_id = ?, sub_menu_id = ?, title = ?, url = ?, logo_url = ?, custom_logo_path = ?, desc = ?, "order" = ? WHERE id = ?'
   ).bind(menu_id ?? null, sub_menu_id || null, title, url, logo_url ?? null, custom_logo_path ?? null, desc ?? null, order || 0, c.req.param('id')).run();
+  cacheCardLogoInBackground(c, { url, logo_url });
   return c.json({ changed: r.meta.changes });
 });
 
@@ -195,7 +344,26 @@ app.delete('/cards/:id', auth, async (c) => {
   return c.json({ deleted: r.meta.changes });
 });
 
-// ==================== 文件上传（R2） ====================
+
+// 官方 logo 识别/加载不了时用：返回 KV / D1 里存的 logo（没有就现抓官方的存好再返回）
+app.get('/logo-fallback/:id', async (c) => {
+  const card = await c.env.DB.prepare('SELECT * FROM cards WHERE id = ?')
+    .bind(c.req.param('id')).first();
+  if (!card) return c.text('Not found', 404);
+  const host = hostOf(card.url);
+  let logo = host ? await getStoredLogo(c.env, host) : null;
+  if (!logo) logo = await cacheCardLogo(c.env, card);
+  if (!logo || !logo.data) return c.text('No stored logo', 404);
+  return new Response(base64ToBytes(logo.data), {
+    headers: {
+      'Content-Type': logo.contentType || 'image/png',
+      'Cache-Control': 'public, max-age=604800',
+      'X-Logo-Source': logo.from || 'stored',
+    },
+  });
+});
+
+// ==================== 文件上传（R2，可选；无 R2 存 D1 / KV） ====================
 async function saveToR2(c, field, prefix) {
   const body = await c.req.parseBody();
   const file = body[field];
@@ -204,9 +372,28 @@ async function saveToR2(c, field, prefix) {
   const dot = name.lastIndexOf('.');
   const ext = dot >= 0 ? name.slice(dot) : '';
   const filename = `${prefix}${Date.now()}${ext}`;
-  await c.env.BUCKET.put(filename, await file.arrayBuffer(), {
-    httpMetadata: { contentType: file.type || 'application/octet-stream' }
-  });
+  const buf = await file.arrayBuffer();
+  if (c.env.BUCKET) {
+    await c.env.BUCKET.put(filename, buf, {
+      httpMetadata: { contentType: file.type || 'application/octet-stream' }
+    });
+    return filename;
+  }
+  // 没绑 R2（不用绑卡）：备用 logo 等上传文件直接存 KV + D1，/uploads/ 从那里读
+  const value = {
+    contentType: file.type || 'application/octet-stream',
+    data: bytesToBase64(new Uint8Array(buf)),
+    updatedAt: new Date().toISOString(),
+  };
+  const kv = logoKv(c.env);
+  if (kv) {
+    try { await kv.put('file:' + filename, JSON.stringify(value)); } catch (e) {}
+  }
+  await c.env.DB.prepare(
+    `INSERT INTO stored_files (key, content_type, data, updated_at) VALUES (?, ?, ?, ?)
+     ON CONFLICT(key) DO UPDATE SET content_type=excluded.content_type,
+       data=excluded.data, updated_at=excluded.updated_at`
+  ).bind(filename, value.contentType, value.data, value.updatedAt).run();
   return filename;
 }
 
@@ -347,7 +534,7 @@ app.put('/settings', auth, async (c) => {
     'bg_desktop_type', 'bg_desktop_value',
     'bg_mobile_type', 'bg_mobile_value',
     'favicon_type', 'favicon_url',
-    'card_font_size', 'card_icon_size'
+    'card_font_size', 'card_icon_size', 'card_icon_style'
   ];
   let updatedCount = 0;
   const stmt = c.env.DB.prepare('INSERT OR REPLACE INTO site_settings (key, value) VALUES (?, ?)');
@@ -357,6 +544,7 @@ app.put('/settings', auth, async (c) => {
       let v = String(value);
       if (key === 'card_font_size') v = String(Math.min(24, Math.max(12, parseInt(value, 10) || 16)));
       if (key === 'card_icon_size') v = String(Math.min(72, Math.max(24, parseInt(value, 10) || 40)));
+      if (key === 'card_icon_style') v = ['tech', 'glass', 'circle', 'square', 'neon', 'plain'].includes(value) ? value : 'tech';
       batch.push(stmt.bind(key, v));
       updatedCount++;
     }

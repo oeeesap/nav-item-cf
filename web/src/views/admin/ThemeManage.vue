@@ -41,9 +41,23 @@
           <label class="tm-label" style="margin-top:16px;">卡片图标大小：{{ form.card_icon_size }}px</label>
           <input type="range" min="24" max="72" step="2" v-model.number="form.card_icon_size" class="tm-range" />
           <p class="tm-hint">图标优先取高清大图（apple-touch-icon / 128px），调大也清晰。保存后主页生效。</p>
+          <label class="tm-label" style="margin-top:16px;">图标风格</label>
+          <div class="tm-icon-styles">
+            <button v-for="st in iconStyles" :key="st.value" type="button"
+              :class="['tm-icon-style-btn', { active: form.card_icon_style === st.value }]"
+              @click="form.card_icon_style = st.value">
+              <span :class="['tm-icon-style-demo', 'demo-' + st.value]">
+                <img src="/default-favicon.png" alt="" />
+              </span>
+              {{ st.label }}
+            </button>
+          </div>
           <div class="tm-size-preview">
             <div class="tm-preview-card">
-              <img src="/default-favicon.png" :style="{ width: form.card_icon_size + 'px', height: form.card_icon_size + 'px' }" alt="" />
+              <span :class="['tm-icon-style-demo', 'demo-' + form.card_icon_style, 'tm-preview-base']"
+                :style="{ width: (form.card_icon_size + 18) + 'px', height: (form.card_icon_size + 18) + 'px' }">
+                <img src="/default-favicon.png" :style="{ width: form.card_icon_size + 'px', height: form.card_icon_size + 'px' }" alt="" />
+              </span>
               <span :style="{ fontSize: form.card_font_size + 'px' }">示例站点</span>
             </div>
           </div>
@@ -146,8 +160,18 @@ const form = ref({
   favicon_type: 'url',
   favicon_url: '',
   card_font_size: 16,
-  card_icon_size: 40
+  card_icon_size: 40,
+  card_icon_style: 'tech'
 });
+
+const iconStyles = [
+  { value: 'tech', label: '科技' },
+  { value: 'glass', label: '玻璃' },
+  { value: 'circle', label: '圆形' },
+  { value: 'square', label: '方形' },
+  { value: 'neon', label: '霓虹' },
+  { value: 'plain', label: '简洁' }
+];
 
 const saving = ref(false);
 const saveMsg = ref('');
@@ -475,4 +499,49 @@ onMounted(loadSettings);
 .tm-save-msg.error {
   color: #d1302b;
 }
+
+.tm-icon-styles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.tm-icon-style-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 14px 9px;
+  border-radius: 12px;
+  font-size: 13px;
+  cursor: pointer;
+  border: 2px solid var(--admin-border, #e3e6ef);
+  background: linear-gradient(160deg, #16305e, #0a1c3d);
+  color: #dbeafe;
+  transition: all .2s;
+}
+.tm-icon-style-btn.active {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56,189,248,.35), 0 0 16px rgba(56,189,248,.45);
+  color: #fff;
+}
+.tm-icon-style-demo {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 28%;
+  background: linear-gradient(145deg, rgba(255,255,255,.42), rgba(56,189,248,.16));
+  border: 1px solid rgba(186,230,253,.65);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.75), 0 8px 18px rgba(2,20,55,.4), 0 0 16px rgba(56,189,248,.4);
+  transform: perspective(420px) rotateX(10deg) rotateY(-7deg);
+}
+.tm-icon-style-demo img { width: 34px; height: 34px; object-fit: contain; }
+.tm-icon-style-demo.demo-glass { border-radius: 32%; background: linear-gradient(145deg, rgba(255,255,255,.55), rgba(255,255,255,.12)); transform: none; }
+.tm-icon-style-demo.demo-circle { border-radius: 50%; background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.65), rgba(56,189,248,.2) 52%, rgba(15,35,75,.42)); transform: none; }
+.tm-icon-style-demo.demo-circle img { border-radius: 50%; }
+.tm-icon-style-demo.demo-square { border-radius: 14%; background: linear-gradient(160deg, rgba(30,58,110,.85), rgba(10,25,55,.85)); transform: none; }
+.tm-icon-style-demo.demo-neon { background: rgba(5,10,30,.85); border-color: rgba(34,211,238,.9); box-shadow: 0 0 14px rgba(34,211,238,.8), 0 0 28px rgba(217,70,239,.4), inset 0 0 16px rgba(34,211,238,.3); transform: none; }
+.tm-icon-style-demo.demo-plain { background: transparent; border-color: transparent; box-shadow: none; transform: none; }
+.tm-preview-base { margin: 0 auto; }
+.tm-preview-base img { max-width: none; }
 </style>

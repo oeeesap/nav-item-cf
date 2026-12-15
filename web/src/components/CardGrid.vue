@@ -1,10 +1,12 @@
 <template>
-  <div class="container card-grid" :class="animationClass" :style="sizeStyle">
+  <div class="container card-grid" :class="[animationClass, `icon-style-${iconStyle}`]" :style="sizeStyle">
     <div v-for="(card, index) in cards" :key="card.id" 
          class="link-item" 
          :style="getCardStyle(index)">
       <a :href="card.url" target="_blank" :title="getTooltip(card)">
-        <img class="link-icon" :src="getLogo(card)" alt="" @error="onImgError($event, card)" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        <span class="icon-base" :style="{ '--float-delay': `${(index % 6) * 0.22}s` }">
+          <img class="link-icon" :src="getLogo(card)" data-logo-index="0" alt="" @error="onImgError($event, card)" @load="onImgLoad($event, card)" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        </span>
         <span class="link-text">{{ truncate(card.title) }}</span>
       </a>
     </div>
@@ -18,7 +20,9 @@ const props = defineProps({
   cards: Array,
   // 后台「主题管理」可调：卡片字体大小 / 图标大小（px）
   fontSize: { type: Number, default: 16 },
-  iconSize: { type: Number, default: 40 }
+  iconSize: { type: Number, default: 40 },
+  // 后台可选图标风格：tech 科技 / glass 玻璃 / circle 圆形 / square 方形 / neon 霓虹 / plain 简洁
+  iconStyle: { type: String, default: 'tech' }
 });
 
 const sizeStyle = computed(() => ({
@@ -142,9 +146,7 @@ function upgradeLogoUrl(url) {
 function logoCandidates(card) {
   const list = [];
   const push = (u) => { if (u && !list.includes(u)) list.push(u); };
-  if (card.custom_logo_path) {
-    push('/uploads/' + String(card.custom_logo_path).replace(/^\/+/, ''));
-  }
+  // 1) 官方 logo（后台填的 logo_url + 站点自己的图标）
   if (card.logo_url) {
     push(upgradeLogoUrl(card.logo_url));
     push(card.logo_url);
@@ -157,6 +159,17 @@ function logoCandidates(card) {
     push(`https://www.google.com/s2/favicons?domain=${url.hostname}&sz=128`);
     push(url.origin + '/favicon.ico');
   } catch {}
+  // 2) 官方识别/加载不了 -> 后台上传的备用 logo（存 D1 / KV，无 R2 也能用）
+  if (card.custom_logo_url) {
+    push(card.custom_logo_url);
+  } else if (card.custom_logo_path) {
+    push(/^(https?:|data:|blob:)/.test(card.custom_logo_path)
+      ? card.custom_logo_path
+      : '/uploads/' + String(card.custom_logo_path).replace(/^\/+/, ''));
+  }
+  // 3) D1 / KV 里按域名存的 logo（服务端缓存的官方 logo）
+  push(card.fallback_logo || (card.id ? `/api/logo-fallback/${card.id}` : ''));
+  // 4) 默认图
   push('/default-favicon.png');
   return list;
 }
@@ -165,15 +178,24 @@ function getLogo(card) {
   return logoCandidates(card)[0];
 }
 
-function onImgError(e, card) {
+function nextLogo(e, card) {
   const list = logoCandidates(card);
-  const idx = list.indexOf(e.target.src);
-  const next = list[idx + 1];
-  if (next && e.target.src !== next) {
-    e.target.src = next;
+  const idx = Number(e.target.dataset.logoIndex || 0) + 1;
+  if (idx < list.length) {
+    e.target.dataset.logoIndex = String(idx);
+    e.target.src = list[idx];
   } else if (!e.target.src.endsWith('/default-favicon.png')) {
     e.target.src = '/default-favicon.png';
   }
+}
+
+function onImgError(e, card) {
+  nextLogo(e, card);
+}
+
+// 官方图能打开但只有 1px（占位/防盗链小图）也算识别不了，继续往后找备用 logo
+function onImgLoad(e, card) {
+  if (e.target.naturalWidth <= 1 || e.target.naturalHeight <= 1) nextLogo(e, card);
 }
 
 function getTooltip(card) {
@@ -222,7 +244,7 @@ function truncate(str) {
   transition: all 0.2s;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   text-align: center;
-  min-height: calc(var(--card-icon-size, 40px) + var(--card-font-size, 16px) * 2.6 + 18px);
+  min-height: calc(var(--card-icon-size, 40px) + var(--card-font-size, 16px) * 2.6 + 34px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -247,13 +269,132 @@ function truncate(str) {
   padding: 10px 4px;
   box-sizing: border-box;
 }
+/* 科技感图标：发光圆角玻璃底座 + 透视倾斜 + 悬浮 */
+.icon-base {
+  --base-size: calc(var(--card-icon-size, 40px) + 18px);
+  position: relative;
+  width: var(--base-size);
+  height: var(--base-size);
+  margin: 6px auto 8px;
+  display: grid;
+  place-items: center;
+  border-radius: 28%;
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.42), rgba(255,255,255,.10) 45%, rgba(56,189,248,.16)),
+    rgba(15, 35, 75, .28);
+  border: 1px solid rgba(186, 230, 253, .65);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.75),
+    inset 0 -10px 18px rgba(14,116,233,.18),
+    0 10px 22px rgba(2, 20, 55, .38),
+    0 0 18px rgba(56, 189, 248, .38);
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  transform: perspective(520px) rotateX(10deg) rotateY(-7deg);
+  transform-style: preserve-3d;
+  animation: iconFloat 3.6s ease-in-out var(--float-delay, 0s) infinite;
+  transition: transform .28s ease, box-shadow .28s ease;
+}
+.icon-base::before {
+  content: "";
+  position: absolute;
+  inset: 5% 8% auto 8%;
+  height: 42%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0));
+  transform: translateZ(18px);
+  pointer-events: none;
+}
+.icon-base::after {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -9px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(56,189,248,.55), rgba(56,189,248,0) 70%);
+  filter: blur(3px);
+  transform: rotateX(68deg);
+  pointer-events: none;
+}
+.link-item:hover .icon-base {
+  animation-play-state: paused;
+  transform: perspective(520px) rotateX(4deg) rotateY(-3deg) translateY(-6px) scale(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.85),
+    inset 0 -10px 18px rgba(14,116,233,.20),
+    0 16px 30px rgba(2, 20, 55, .42),
+    0 0 28px rgba(56, 189, 248, .62);
+}
+@keyframes iconFloat {
+  0%, 100% { transform: perspective(520px) rotateX(10deg) rotateY(-7deg) translateY(0); }
+  50% { transform: perspective(520px) rotateX(8deg) rotateY(-5deg) translateY(-5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon-base { animation: none; }
+}
 .link-icon {
   width: var(--card-icon-size, 40px);
   height: var(--card-icon-size, 40px);
-  margin: 4px auto 6px;
   object-fit: contain;
   border-radius: 22%;
   image-rendering: auto;
+  transform: translateZ(24px);
+  filter: drop-shadow(0 5px 8px rgba(2, 20, 55, .42));
+}
+
+/* 图标风格（后台主题管理可选，默认科技） */
+.icon-style-glass .icon-base {
+  border-radius: 32%;
+  background: linear-gradient(145deg, rgba(255,255,255,.48), rgba(255,255,255,.12));
+  border-color: rgba(255,255,255,.75);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 12px 26px rgba(2,20,55,.28), 0 0 14px rgba(255,255,255,.28);
+  animation-name: iconFloatSoft;
+}
+.icon-style-circle .icon-base {
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.65), rgba(56,189,248,.20) 52%, rgba(15,35,75,.42));
+  animation-name: iconFloatSoft;
+}
+.icon-style-circle .link-icon { border-radius: 50%; }
+.icon-style-square .icon-base {
+  border-radius: 14%;
+  background: linear-gradient(160deg, rgba(30,58,110,.72), rgba(10,25,55,.72));
+  border-color: rgba(125,211,252,.45);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 10px 20px rgba(2,20,55,.38);
+  animation-name: iconFloatSoft;
+}
+.icon-style-neon .icon-base {
+  border-radius: 26%;
+  background: rgba(5, 10, 30, .72);
+  border: 1px solid rgba(34,211,238,.9);
+  box-shadow: 0 0 14px rgba(34,211,238,.75), 0 0 30px rgba(217,70,239,.38), inset 0 0 16px rgba(34,211,238,.28);
+  animation-name: iconFloatSoft;
+}
+.icon-style-plain .icon-base {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation: none;
+  transform: none;
+}
+.icon-style-plain .icon-base::before,
+.icon-style-plain .icon-base::after { display: none; }
+.icon-style-plain .link-icon { filter: drop-shadow(0 4px 8px rgba(2,20,55,.35)); }
+@keyframes iconFloatSoft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.link-item:hover .icon-base { animation-play-state: paused; }
+.icon-style-glass .link-item:hover .icon-base,
+.icon-style-circle .link-item:hover .icon-base,
+.icon-style-square .link-item:hover .icon-base,
+.icon-style-neon .link-item:hover .icon-base,
+.icon-style-plain .link-item:hover .icon-base {
+  transform: translateY(-6px) scale(1.06);
 }
 .link-text {
   padding-right: 4px;

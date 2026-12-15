@@ -60,6 +60,21 @@ const DDL = [
     key TEXT PRIMARY KEY,
     value TEXT
   )`,
+  // 官方 logo 识别/加载失败时的备用 logo：按域名存图片本体（base64）
+  `CREATE TABLE IF NOT EXISTS logo_cache (
+    host TEXT PRIMARY KEY,
+    content_type TEXT,
+    data TEXT,
+    source_url TEXT,
+    updated_at TEXT
+  )`,
+  // 无 R2 时上传文件（备用 logo 等）直接存 D1；绑定 KV 时同时写 KV
+  `CREATE TABLE IF NOT EXISTS stored_files (
+    key TEXT PRIMARY KEY,
+    content_type TEXT,
+    data TEXT,
+    updated_at TEXT
+  )`,
 ];
 
 const SEED_MENUS = `INSERT INTO menus (id, name, "order") VALUES
@@ -158,7 +173,8 @@ const SEED_SETTINGS = `INSERT INTO site_settings (key, value) VALUES
   ('bg_desktop_value', '/background-8k'),
   ('bg_mobile_type', 'url'),
   ('bg_mobile_value', ''),
-  ('favicon_url', 'https://img.icons8.com/lollipop/100/navigation.png')`;
+  ('favicon_url', 'https://img.icons8.com/lollipop/100/navigation.png'),
+  ('card_icon_style', 'tech')`;
 
 const SEED = [
   SEED_MENUS,

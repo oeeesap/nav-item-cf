@@ -4,7 +4,7 @@
 基于 **eooce** 的 [nav-item](https://github.com/eooce/nav-item) 改造为 Cloudflare Pages 部署版。
 ---
 
-一个现代化的导航网站：**Vue 3** 前端 + **Cloudflare Pages Functions (Hono)** 后端，数据存 **Cloudflare D1**，图片存 **Cloudflare R2**。完全 Serverless，可跑在 Cloudflare 免费额度上，**Fork 一下、连接 Git 就能部署**。
+一个现代化的导航网站：**Vue 3** 前端 + **Cloudflare Pages Functions (Hono)** 后端，数据存 **Cloudflare D1**，图片存 **Cloudflare R2**（可选，不绑 R2 时上传图存 D1 / KV）。完全 Serverless，可跑在 Cloudflare 免费额度上，**Fork 一下、连接 Git 就能部署**。
 
 
 ## 📸 项目预览
@@ -161,13 +161,16 @@ npm run deploy                                # 构建并上传部署
 | 名称 | 类型 | 必需 | 说明 |
 |------|------|:--:|------|
 | `DB` | D1 | ✅ | 主数据库 |
-| `BUCKET` | R2 | ✅ | 上传的图标 / 背景图 |
+| `BUCKET` | R2 | ❌ | 上传的图标 / 背景图（不绑则存 D1 / KV） |
+| `LOGO_KV` | KV | ❌ | 备用 logo 缓存（不绑则只存 D1） |
 | `JWT_SECRET` | 机密/变量 | ✅ | JWT 签名密钥，**生产环境务必用强随机值** |
 
 ## ❗ 常见问题
 - **`/api/*` 报 500 或数据为空**：确认已绑定 `DB` 且在 D1 Console 执行过 `schema.sql`，并在绑定后**重新部署**过。
 - **登录后操作提示「无效 token」**：确认已设置 `JWT_SECRET`，且绑定后重新部署。
-- **上传图片 404**：确认已绑定 `BUCKET`（R2 存储桶）。
+- **上传图片 404**：绑了 R2 就确认 `BUCKET` 绑定；没绑 R2 时上传图存 D1 `stored_files`（绑了 KV 还会同时写 KV），`/uploads/` 会自动从那里读。
+- **图标风格**：后台「主题管理」可选科技 / 玻璃 / 圆形 / 方形 / 霓虹 / 简洁，保存后主页生效。
+- **官方 logo 识别不了**：前端会依次试官方 logo、apple-touch-icon、Google favicon、favicon.ico，都失败就用后台卡片管理里上传的「备用Logo」（存 D1 / KV），再不行用 D1 `logo_cache` / KV 里按域名缓存的 logo（服务端会自动抓官方 logo 存好），最后才用默认图。
 - **改了代码但线上没变**：Git 连接方式下 `git push` 会自动触发部署；手动上传方式需重新 `npm run deploy`。
 
 ## 📄 许可证

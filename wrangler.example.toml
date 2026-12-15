@@ -21,7 +21,14 @@ binding = "DB"
 database_name = "nav-item-db"
 database_id = "PASTE_YOUR_D1_DATABASE_ID_HERE"
 
-# R2 存储桶（上传的图标/背景图，代码中通过 env.BUCKET 访问）
+# KV（可选）：官方 logo 识别不了时的备用 logo 缓存，绑定名 LOGO_KV（或 KV）
+# 不绑也能用：备用 logo 默认存 D1 的 logo_cache / stored_files 表。
+# 创建:  npx wrangler kv namespace create LOGO_KV
+# [[kv_namespaces]]
+# binding = "LOGO_KV"
+# id = "PASTE_YOUR_KV_NAMESPACE_ID_HERE"
+
+# R2 存储桶（可选，上传的图标/背景图，代码中通过 env.BUCKET 访问；不绑则存 D1/KV）
 # 创建:  npx wrangler r2 bucket create nav-item-uploads
 [[r2_buckets]]
 binding = "BUCKET"

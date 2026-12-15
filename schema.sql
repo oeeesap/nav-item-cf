@@ -71,6 +71,23 @@ CREATE TABLE IF NOT EXISTS site_settings (
   value TEXT
 );
 
+-- 官方 logo 识别/加载失败时的备用 logo：按域名存图片本体（base64）
+CREATE TABLE IF NOT EXISTS logo_cache (
+  host TEXT PRIMARY KEY,
+  content_type TEXT,
+  data TEXT,
+  source_url TEXT,
+  updated_at TEXT
+);
+
+-- 无 R2 时上传文件（备用 logo 等）直接存 D1；绑定 KV 时同时写 KV
+CREATE TABLE IF NOT EXISTS stored_files (
+  key TEXT PRIMARY KEY,
+  content_type TEXT,
+  data TEXT,
+  updated_at TEXT
+);
+
 -- ================= 默认菜单 =================
 INSERT INTO menus (id, name, "order") VALUES
   (1, 'Home', 1),
@@ -176,4 +193,5 @@ INSERT INTO site_settings (key, value) VALUES
   ('bg_mobile_value', ''),
   ('favicon_url', 'https://img.icons8.com/lollipop/240/navigation.png'),
   ('card_font_size', '16'),
-  ('card_icon_size', '40');
+  ('card_icon_size', '40'),
+  ('card_icon_style', 'tech');

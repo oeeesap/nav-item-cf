@@ -30,6 +30,7 @@
             <th>标题</th>
             <th>网址</th>
             <th>Logo链接</th>
+            <th>备用Logo(D1/KV)</th>
             <th>描述</th>
             <th>排序</th>
             <th>操作</th>
@@ -40,6 +41,13 @@
             <td><input v-model="card.title" @blur="updateCard(card)" class="table-input" /></td>
             <td><input v-model="card.url" @blur="updateCard(card)" class="table-input" /></td>
             <td><input v-model="card.logo_url" @blur="updateCard(card)" class="table-input" placeholder="logo链接(可选)" /></td>
+            <td>
+              <img v-if="card.custom_logo_url || card.custom_logo_path" :src="card.custom_logo_url || ('/uploads/' + card.custom_logo_path)" class="fallback-logo-preview" alt="" />
+              <label class="btn btn-sm fallback-logo-btn">
+                上传
+                <input type="file" accept="image/*" hidden @change="uploadFallbackLogo($event, card)" />
+              </label>
+            </td>
             <td><input v-model="card.desc" @blur="updateCard(card)" class="table-input" placeholder="描述（可选）" /></td>
             <td><input v-model.number="card.order" type="number" @blur="updateCard(card)" class="table-input order-input" /></td>
             <td>
@@ -64,7 +72,8 @@ import {
   getCards, 
   addCard as apiAddCard, 
   updateCard as apiUpdateCard, 
-  deleteCard as apiDeleteCard 
+  deleteCard as apiDeleteCard,
+  uploadLogo as apiUploadLogo
 } from '../../api';
 
 const menus = ref([]);
@@ -133,10 +142,22 @@ async function updateCard(card) {
     title: card.title,
     url: card.url,
     logo_url: card.logo_url,
+    custom_logo_path: card.custom_logo_path || null,
     desc: card.desc,
     order: card.order
   });
   loadCards();
+}
+
+// 官方 logo 识别不了时用的备用 logo：上传后存 D1 / KV（无 R2 也行）
+async function uploadFallbackLogo(e, card) {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const res = await apiUploadLogo(file);
+  card.custom_logo_path = res.data.filename;
+  card.custom_logo_url = res.data.url;
+  await updateCard(card);
 }
 
 async function deleteCard(id) {
@@ -378,5 +399,19 @@ async function deleteCard(id) {
   .card-table td:nth-child(6) {
     width: auto;
   }
+}
+.fallback-logo-preview {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  vertical-align: middle;
+  margin-right: 6px;
+  border-radius: 6px;
+}
+.fallback-logo-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
 }
 </style> 
