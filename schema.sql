@@ -195,4 +195,5 @@ INSERT INTO site_settings (key, value) VALUES
   ('card_font_size', '16'),
   ('card_icon_size', '40'),
   ('card_icon_style', 'tech'),
-  ('site_theme', 'default');
+  ('site_theme', 'default'),
+  ('card_layout', 'wide');

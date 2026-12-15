@@ -1,5 +1,5 @@
 <template>
-  <div class="container card-grid" :class="[animationClass, `icon-style-${iconStyle}`]" :style="sizeStyle">
+  <div class="container card-grid" :class="[animationClass, `icon-style-${iconStyle}`, `layout-${layout}`]" :style="sizeStyle">
     <div v-for="(card, index) in cards" :key="card.id" 
          class="link-item" 
          :style="getCardStyle(index)">
@@ -22,7 +22,9 @@ const props = defineProps({
   fontSize: { type: Number, default: 16 },
   iconSize: { type: Number, default: 40 },
   // 后台可选图标风格：tech 科技 / glass 玻璃 / circle 圆形 / square 方形 / neon 霓虹 / plain 简洁
-  iconStyle: { type: String, default: 'tech' }
+  iconStyle: { type: String, default: 'tech' },
+  // 后台可选卡片布局：wide 横向长条（左图标右文字，默认）/ grid 方形网格
+  layout: { type: String, default: 'wide' }
 });
 
 const sizeStyle = computed(() => ({
@@ -450,6 +452,71 @@ function truncate(str) {
   white-space: normal;
   line-height: 1.25;
   min-height: 1.5em;
+}
+
+
+/* 横向长条卡片（参考 Sun-Panel）：左图标右文字，玻璃感 */
+.container.layout-wide {
+  max-width: 74rem;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px 16px;
+}
+@media (max-width: 1200px) { .container.layout-wide { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 900px) { .container.layout-wide { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 640px) { .container.layout-wide { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+.layout-wide .link-item {
+  min-height: 0;
+  text-align: left;
+  border-radius: 14px;
+  background: linear-gradient(120deg, rgba(255,255,255,.16), rgba(255,255,255,.06) 55%, rgba(56,189,248,.10)), var(--theme-card-bg, rgba(10,25,55,.35));
+  border: 1px solid rgba(255,255,255,.22);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 20px rgba(2,20,55,.28);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  overflow: hidden;
+}
+.layout-wide .link-item:hover {
+  background: linear-gradient(120deg, rgba(255,255,255,.26), rgba(255,255,255,.10) 55%, rgba(56,189,248,.18)), var(--theme-card-hover, rgba(10,25,55,.45));
+  border-color: rgba(186,230,253,.55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 12px 26px rgba(2,20,55,.36), 0 0 18px var(--theme-glow, rgba(56,189,248,.35));
+  transform: translateY(-3px);
+}
+.layout-wide .link-item a {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.layout-wide .icon-base {
+  --base-size: calc(var(--card-icon-size, 40px) + 12px);
+  width: var(--base-size);
+  height: var(--base-size);
+  flex: 0 0 auto;
+  margin: 0;
+  border-radius: 14px;
+  animation: none;
+  transform: none;
+}
+.layout-wide .icon-base::after { display: none; }
+.layout-wide .link-item:hover .icon-base { transform: translateY(-2px) scale(1.05); }
+.layout-wide .link-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  white-space: nowrap;
+  word-break: normal;
+  display: block;
+  -webkit-line-clamp: unset;
+  min-height: 0;
+  line-height: 1.3;
+  text-shadow: 0 1px 4px rgba(2,20,55,.45);
+}
+@media (max-width: 640px) {
+  .layout-wide .link-item a { gap: 9px; padding: 10px 12px; }
+  .layout-wide .icon-base { --base-size: calc(var(--card-icon-size, 40px) * .82 + 10px); }
+  .layout-wide .link-icon { width: calc(var(--card-icon-size, 40px) * .82); height: calc(var(--card-icon-size, 40px) * .82); }
 }
 
 /* 动画样式 */

@@ -55,6 +55,18 @@
           <label class="tm-label" style="margin-top:16px;">卡片图标大小：{{ form.card_icon_size }}px</label>
           <input type="range" min="24" max="72" step="2" v-model.number="form.card_icon_size" class="tm-range" />
           <p class="tm-hint">图标优先取高清大图（apple-touch-icon / 128px），调大也清晰。保存后主页生效。</p>
+          <label class="tm-label" style="margin-top:16px;">卡片布局</label>
+          <div class="tm-icon-styles">
+            <button v-for="lo in cardLayouts" :key="lo.value" type="button"
+              :class="['tm-icon-style-btn', { active: form.card_layout === lo.value }]"
+              @click="form.card_layout = lo.value">
+              <span :class="['tm-layout-demo', 'demo-layout-' + lo.value]">
+                <img src="/default-favicon.png" alt="" /><i>示例站点</i>
+              </span>
+              {{ lo.label }}
+            </button>
+          </div>
+          <p class="tm-hint">横向长条：左图标右文字、玻璃感（默认）；方形网格：图标在上文字在下。</p>
           <label class="tm-label" style="margin-top:16px;">图标风格</label>
           <div class="tm-icon-styles">
             <button v-for="st in iconStyles" :key="st.value" type="button"
@@ -67,9 +79,11 @@
             </button>
           </div>
           <div class="tm-size-preview">
-            <div class="tm-preview-card">
+            <div :class="['tm-preview-card', { 'tm-preview-wide': form.card_layout === 'wide' }]">
               <span :class="['tm-icon-style-demo', 'demo-' + form.card_icon_style, 'tm-preview-base']"
-                :style="form.card_icon_style.startsWith('wide-')
+                :style="form.card_layout === 'wide'
+                  ? { width: (form.card_icon_size + 12) + 'px', height: (form.card_icon_size + 12) + 'px', borderRadius: '14px' }
+                  : form.card_icon_style.startsWith('wide-')
                   ? { width: (form.card_icon_size + 38) + 'px', height: (form.card_icon_size + 12) + 'px' }
                   : { width: (form.card_icon_size + 18) + 'px', height: (form.card_icon_size + 18) + 'px' }">
                 <img src="/default-favicon.png" :style="{ width: form.card_icon_size + 'px', height: form.card_icon_size + 'px' }" alt="" />
@@ -178,6 +192,7 @@ const form = ref({
   card_font_size: 16,
   card_icon_size: 40,
   card_icon_style: 'tech',
+  card_layout: 'wide',
   site_theme: 'default'
 });
 
@@ -186,6 +201,11 @@ const siteThemes = [
   { value: 'night', label: '夜间' },
   { value: 'green', label: '绿色' },
   { value: 'navy', label: '军蓝' }
+];
+
+const cardLayouts = [
+  { value: 'wide', label: '横向长条' },
+  { value: 'grid', label: '方形网格' }
 ];
 
 const iconStyles = [
@@ -594,4 +614,25 @@ onMounted(loadSettings);
 .tm-icon-style-demo.demo-wide-crystal { background: linear-gradient(120deg, rgba(224,242,254,.85), rgba(186,230,253,.35)); }
 .tm-icon-style-demo.demo-wide-aurora { background: linear-gradient(115deg, rgba(52,211,153,.55), rgba(56,189,248,.5), rgba(167,139,250,.55)); }
 .tm-icon-style-demo.demo-wide-pill { border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.14)); }
+</style>
+
+<style scoped>
+.tm-layout-demo {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 14px 9px 10px; border-radius: 12px;
+  background: linear-gradient(120deg, rgba(255,255,255,.28), rgba(56,189,248,.18));
+  border: 1px solid rgba(186,230,253,.6);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 8px 18px rgba(2,20,55,.35);
+  color: #fff; font-style: normal;
+}
+.tm-layout-demo img { width: 26px; height: 26px; object-fit: contain; }
+.tm-layout-demo i { font-style: normal; font-size: 13px; white-space: nowrap; }
+.tm-layout-demo.demo-layout-grid { flex-direction: column; gap: 5px; padding: 10px 16px 8px; }
+.tm-preview-card.tm-preview-wide {
+  flex-direction: row; justify-content: flex-start; gap: 12px;
+  min-width: 220px; padding: 12px 16px; border-radius: 14px; text-align: left;
+  background: linear-gradient(120deg, rgba(37,102,216,.28), rgba(56,189,248,.14));
+  border: 1px solid rgba(125,211,252,.5);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 10px 22px rgba(2,20,55,.25);
+}
 </style>

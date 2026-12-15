@@ -52,7 +52,7 @@
       </a>
     </div>
     
-    <CardGrid :cards="filteredCards" :font-size="cardFontSize" :icon-size="cardIconSize" :icon-style="cardIconStyle"/>
+    <CardGrid :cards="filteredCards" :font-size="cardFontSize" :icon-size="cardIconSize" :icon-style="cardIconStyle" :layout="cardLayout"/>
     
     <footer class="footer">
       <div class="footer-content">
@@ -128,6 +128,7 @@ const bgUrl = ref('https://wallpaperbat.com/img/389651-space-universe-blue-nebul
 const cardFontSize = ref(16);
 const cardIconSize = ref(40);
 const cardIconStyle = ref('tech');
+const cardLayout = ref('wide');
 const siteTheme = ref('default');
 function applySizeSettings(s) {
   const f = parseInt(s?.card_font_size, 10);
@@ -136,6 +137,9 @@ function applySizeSettings(s) {
   if (i) cardIconSize.value = Math.min(72, Math.max(24, i));
   if (['tech', 'glass', 'circle', 'square', 'neon', 'plain', 'wide-glass', 'wide-crystal', 'wide-aurora', 'wide-pill'].includes(s?.card_icon_style)) {
     cardIconStyle.value = s.card_icon_style;
+  }
+  if (['wide', 'grid'].includes(s?.card_layout)) {
+    cardLayout.value = s.card_layout;
   }
   if (['default', 'night', 'green', 'navy'].includes(s?.site_theme)) {
     siteTheme.value = s.site_theme;
