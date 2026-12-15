@@ -193,7 +193,7 @@ INSERT INTO site_settings (key, value) VALUES
   ('bg_mobile_value', ''),
   ('favicon_url', 'https://img.icons8.com/lollipop/240/navigation.png'),
   ('card_font_size', '16'),
-  ('card_icon_size', '40'),
+  ('card_icon_size', '32'),
   ('card_icon_style', 'tech'),
   ('site_theme', 'default'),
   ('card_layout', 'wide'),

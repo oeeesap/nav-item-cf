@@ -20,7 +20,7 @@ const props = defineProps({
   cards: Array,
   // 后台「主题管理」可调：卡片字体大小 / 图标大小（px）
   fontSize: { type: Number, default: 16 },
-  iconSize: { type: Number, default: 40 },
+  iconSize: { type: Number, default: 32 },
   // 后台可选图标风格：tech 科技 / glass 玻璃 / circle 圆形 / square 方形 / neon 霓虹 / plain 简洁
   iconStyle: { type: String, default: 'tech' },
   // 后台可选卡片布局：wide 横向长条（左图标右文字，默认）/ grid 方形网格
@@ -37,7 +37,7 @@ const normalizedColumns = computed(() => Math.min(8, Math.max(3, parseInt(props.
 
 const sizeStyle = computed(() => ({
   '--card-font-size': `${Math.min(24, Math.max(12, props.fontSize || 16))}px`,
-  '--card-icon-size': `${Math.min(72, Math.max(24, props.iconSize || 40))}px`,
+  '--card-icon-size': `${Math.min(72, Math.max(20, props.iconSize || 32))}px`,
   '--card-width': Math.min(115, Math.max(70, parseInt(props.cardWidth, 10) || 100)),
   '--card-gap': `${Math.min(40, Math.max(8, parseInt(props.cardGap, 10) || 22))}px`
 }));
@@ -290,7 +290,7 @@ function truncate(str) {
   transition: all 0.2s;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   text-align: center;
-  min-height: calc(var(--card-icon-size, 40px) + var(--card-font-size, 16px) * 2.6 + 34px);
+  min-height: calc(var(--card-icon-size, 32px) + var(--card-font-size, 16px) * 2.6 + 34px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -318,7 +318,7 @@ function truncate(str) {
 }
 /* 科技感图标：发光圆角玻璃底座 + 透视倾斜 + 悬浮 */
 .icon-base {
-  --base-size: calc(var(--card-icon-size, 40px) + 18px);
+  --base-size: calc(var(--card-icon-size, 32px) + 18px);
   position: relative;
   width: var(--base-size);
   height: var(--base-size);
@@ -382,8 +382,8 @@ function truncate(str) {
   .icon-base { animation: none; }
 }
 .link-icon {
-  width: var(--card-icon-size, 40px);
-  height: var(--card-icon-size, 40px);
+  width: var(--card-icon-size, 32px);
+  height: var(--card-icon-size, 32px);
   object-fit: contain;
   border-radius: 22%;
   image-rendering: auto;
@@ -449,8 +449,8 @@ function truncate(str) {
 .icon-style-wide-crystal .icon-base,
 .icon-style-wide-aurora .icon-base,
 .icon-style-wide-pill .icon-base {
-  width: calc(var(--card-icon-size, 40px) + 38px);
-  height: calc(var(--card-icon-size, 40px) + 12px);
+  width: calc(var(--card-icon-size, 32px) + 38px);
+  height: calc(var(--card-icon-size, 32px) + 12px);
   border-radius: 18px;
   animation-name: iconFloatSoft;
 }
@@ -538,7 +538,7 @@ function truncate(str) {
   padding: 7px 14px;
 }
 .layout-wide .icon-base {
-  --base-size: calc(var(--card-icon-size, 40px) + 6px);
+  --base-size: calc(var(--card-icon-size, 32px) + 6px);
   width: var(--base-size);
   height: var(--base-size);
   flex: 0 0 auto;
@@ -564,8 +564,8 @@ function truncate(str) {
 }
 @media (max-width: 640px) {
   .layout-wide .link-item a { gap: 8px; padding: 6px 10px; }
-  .layout-wide .icon-base { --base-size: calc(var(--card-icon-size, 40px) * .82 + 10px); }
-  .layout-wide .link-icon { width: calc(var(--card-icon-size, 40px) * .82); height: calc(var(--card-icon-size, 40px) * .82); }
+  .layout-wide .icon-base { --base-size: calc(var(--card-icon-size, 32px) * .82 + 10px); }
+  .layout-wide .link-icon { width: calc(var(--card-icon-size, 32px) * .82); height: calc(var(--card-icon-size, 32px) * .82); }
 }
 
 
@@ -634,9 +634,9 @@ function truncate(str) {
 
 /* 透明图标（后台可选）：无底座，图标直接显示 */
 .icon-style-transparent .icon-base {
-  --base-size: var(--card-icon-size, 40px);
-  width: var(--card-icon-size, 40px);
-  height: var(--card-icon-size, 40px);
+  --base-size: var(--card-icon-size, 32px);
+  width: var(--card-icon-size, 32px);
+  height: var(--card-icon-size, 32px);
   background: transparent;
   border: none;
   border-radius: 0;
@@ -656,8 +656,8 @@ function truncate(str) {
 .icon-style-transparent .link-item:hover .icon-base { transform: translateY(-2px) scale(1.05); }
 @media (max-width: 640px) {
   .layout-wide.icon-style-transparent .icon-base {
-    width: calc(var(--card-icon-size, 40px) * .82);
-    height: calc(var(--card-icon-size, 40px) * .82);
+    width: calc(var(--card-icon-size, 32px) * .82);
+    height: calc(var(--card-icon-size, 32px) * .82);
   }
 }
 

@@ -543,7 +543,7 @@ app.put('/settings', auth, async (c) => {
     if (allowedKeys.includes(key)) {
       let v = String(value);
       if (key === 'card_font_size') v = String(Math.min(24, Math.max(12, parseInt(value, 10) || 16)));
-      if (key === 'card_icon_size') v = String(Math.min(72, Math.max(24, parseInt(value, 10) || 40)));
+      if (key === 'card_icon_size') v = String(Math.min(72, Math.max(20, parseInt(value, 10) || 32)));
       if (key === 'card_icon_style') v = ['tech', 'glass', 'circle', 'square', 'neon', 'plain', 'wide-glass', 'wide-crystal', 'wide-aurora', 'wide-pill', 'soft', 'cream', 'minimal', 'wood', 'paper', 'clay', 'transparent'].includes(value) ? value : 'tech';
       if (key === 'site_theme') v = ['default', 'night', 'green', 'navy'].includes(value) ? value : 'default';
       if (key === 'card_layout') v = ['wide', 'grid'].includes(value) ? value : 'wide';

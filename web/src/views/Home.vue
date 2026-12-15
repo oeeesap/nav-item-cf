@@ -126,7 +126,7 @@ const showFriendLinks = ref(false);
 const friendLinks = ref([]);
 const bgUrl = ref('https://wallpaperbat.com/img/389651-space-universe-blue-nebula-outer-space-darkness-stars-glow.jpg');
 const cardFontSize = ref(16);
-const cardIconSize = ref(40);
+const cardIconSize = ref(32);
 const cardIconStyle = ref('tech');
 const cardLayout = ref('wide');
 const cardColumns = ref(5);
@@ -137,7 +137,7 @@ function applySizeSettings(s) {
   const f = parseInt(s?.card_font_size, 10);
   const i = parseInt(s?.card_icon_size, 10);
   if (f) cardFontSize.value = Math.min(24, Math.max(12, f));
-  if (i) cardIconSize.value = Math.min(72, Math.max(24, i));
+  if (i) cardIconSize.value = Math.min(72, Math.max(20, i));
   if (['tech', 'glass', 'circle', 'square', 'neon', 'plain', 'wide-glass', 'wide-crystal', 'wide-aurora', 'wide-pill', 'soft', 'cream', 'minimal', 'wood', 'paper', 'clay', 'transparent'].includes(s?.card_icon_style)) {
     cardIconStyle.value = s.card_icon_style;
   }

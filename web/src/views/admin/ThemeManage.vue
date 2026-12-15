@@ -53,7 +53,7 @@
           <label class="tm-label">卡片字体大小：{{ form.card_font_size }}px</label>
           <input type="range" min="12" max="24" step="1" v-model.number="form.card_font_size" class="tm-range" />
           <label class="tm-label" style="margin-top:16px;">卡片图标大小：{{ form.card_icon_size }}px</label>
-          <input type="range" min="24" max="72" step="2" v-model.number="form.card_icon_size" class="tm-range" />
+          <input type="range" min="20" max="72" step="2" v-model.number="form.card_icon_size" class="tm-range" />
           <p class="tm-hint">图标优先取高清大图（apple-touch-icon / 128px），调大也清晰。保存后主页生效。</p>
           <label class="tm-label" style="margin-top:16px;">卡片布局</label>
           <div class="tm-icon-styles">
@@ -209,7 +209,7 @@ const form = ref({
   favicon_type: 'url',
   favicon_url: '',
   card_font_size: 16,
-  card_icon_size: 40,
+  card_icon_size: 32,
   card_icon_style: 'tech',
   card_layout: 'wide',
   card_columns: 5,
