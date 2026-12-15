@@ -382,8 +382,8 @@ async function saveToR2(c, field, prefix) {
   // 没绑 R2（不用绑卡）：上传文件存 D1，/uploads/ 从那里读。
   // D1 单行有大小上限，大背景图 base64 后很容易超限导致上传失败，
   // 所以分片存：主行 data 存 JSON 元信息 {parts:n}，分片行 key#0..n-1。
-  if (buf.byteLength > 12 * 1024 * 1024) {
-    throw new Error('图片太大了（超过 12MB），请换一张小一点的');
+  if (buf.byteLength > 20 * 1024 * 1024) {
+    throw new Error('图片太大了（超过 20MB），请换一张小一点的');
   }
   const b64 = bytesToBase64(new Uint8Array(buf));
   const contentType = file.type || 'application/octet-stream';

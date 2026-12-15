@@ -379,31 +379,6 @@ const saveSettings = async () => {
 };
 
 /**
- * 上传前压缩大图：最长边 3840px，转 JPEG
- */
-function compressImage(file) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      const maxSide = 3840;
-      const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(img.naturalWidth * scale);
-      canvas.height = Math.round(img.naturalHeight * scale);
-      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob((blob) => {
-        if (!blob) return reject(new Error('compress failed'));
-        resolve(new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }));
-      }, 'image/jpeg', 0.88);
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image load failed')); };
-    img.src = url;
-  });
-}
-
-/**
  * 处理背景图片上传
  * @param {Event} e - 文件选择事件
  * @param {'desktop'|'mobile'} target - 上传目标
@@ -415,13 +390,9 @@ const handleUpload = async (e, target) => {
   const loading = target === 'desktop' ? uploadingDesktop : (target === 'mobile' ? uploadingMobile : uploadingFavicon);
   loading.value = true;
 
-  // 大图先在浏览器里压一压（最长边 2560、JPEG），避免上传失败/太慢；小图和图标原样传
-  let uploadFile = file;
-  if (target !== 'favicon' && file.size > 1536 * 1024 && /^image\//.test(file.type)) {
-    try { uploadFile = await compressImage(file); } catch (e) {}
-  }
+  // 原图直传，不压缩；后端分片存 D1，大图也不会超单行上限
   const formData = new FormData();
-  formData.append('bg', uploadFile);
+  formData.append('bg', file);
 
   try {
     const res = await fetch('/api/settings/upload-bg', {
